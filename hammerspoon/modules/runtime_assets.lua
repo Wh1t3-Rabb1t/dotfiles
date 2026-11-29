@@ -46,6 +46,29 @@ local mod_names = {
 }
 
 
+-- Format rgb table.
+--
+-- Parameters:
+--   r       (number): Between 0 and 255
+--   g       (number): Between 0 and 255
+--   b       (number): Between 0 and 255
+--   opacity (number): Between 0 and 1
+--
+-- Returns:
+--   (table):  An rbg table compatible with hs.canvas fields
+--------------------------------------------------------------------------------
+local function rgb(r, g, b, opacity)
+    opacity = opacity or 1.0
+
+    return {
+        red   = r / 255,
+        green = g / 255,
+        blue  = b / 255,
+        alpha = opacity,
+    }
+end
+
+
 -- Add shift modifier to a binding declaration using an uppercase letter.
 --
 -- Parameters:
@@ -86,71 +109,6 @@ local function binding_id(key, mods)
     table.sort(mods)
 
     return table.concat(mods, '+') .. '+' .. key
-end
-
-
--- Format rgb table.
---
--- Parameters:
---   r       (number): Between 0 and 255
---   g       (number): Between 0 and 255
---   b       (number): Between 0 and 255
---   opacity (number): Between 0 and 1
---
--- Returns:
---   (table):  An rbg table compatible with hs.canvas fields
---------------------------------------------------------------------------------
-local function rgb(r, g, b, opacity)
-    opacity = opacity or 1.0
-
-    return {
-        red   = r / 255,
-        green = g / 255,
-        blue  = b / 255,
-        alpha = opacity,
-    }
-end
-
-
--- Create popup.
---
--- Parameters:
---   content (string):  Formatted key / action bindings list
---   frame   (table):   hs.window:frame()
---
--- Calls:
---   rgb()
---
--- Returns:
---   popup (table):  hs.canvas object
---------------------------------------------------------------------------------
-local function create_popup(content, frame)
-    local popup = hs.canvas.new(frame)
-
-    popup:appendElements(
-        {
-            type        = 'rectangle',
-            action      = 'strokeAndFill',
-            fillColor   = rgb(1, 2, 3),        -- Black
-            strokeColor = rgb(255, 255, 255),  -- White
-            roundedRectRadii = {
-                xRadius = 8,
-                yRadius = 8,
-            }
-        },
-        {
-            type = 'text',
-            text = content,
-            frame = {
-                x = 5,
-                y = 5,
-                w = '100%',
-                h = '100%',
-            }
-        }
-    )
-
-    return popup
 end
 
 
@@ -268,26 +226,6 @@ local function fmt_menu_text(app_name, binding_tbl)
 end
 
 
--- Get the width / height of the popup window.
---
--- Parameters:
---   content (string):  Formatted key / action bindings list
---
--- Returns:
---   (table):  Frame data corresponding to the 'size' of the text block passed
---------------------------------------------------------------------------------
-local function fmt_popup_frame(content)
-    local size   = hs.drawing.getTextDrawingSize(content)
-    local width  = math.max(size.w)
-    local height = math.max(size.h)
-
-    return {
-        w = (width + 10),
-        h = (height + 10),
-    }
-end
-
-
 -- Create binding popup menus.
 --
 -- Parameters:
@@ -296,16 +234,44 @@ end
 --
 -- Calls:
 --   fmt_menu_text()
---   fmt_popup_frame()
---   create_popup()
+--   rbg()
 --
 -- Returns:
 --   (table):  Popup contents and frame data
 --------------------------------------------------------------------------------
 local function fmt_binding_popups(app_name, binding_tbl)
     local content = fmt_menu_text(app_name, binding_tbl)
-    local frame   = fmt_popup_frame(content)
-    local popup   = create_popup(content, frame)
+    local size    = hs.drawing.getTextDrawingSize(content)
+
+    local frame = {
+        w = math.max(size.w) + 10,
+        h = math.max(size.h) + 10,
+    }
+
+    local popup = hs.canvas.new(frame)
+
+    popup:appendElements(
+        {
+            type        = 'rectangle',
+            action      = 'strokeAndFill',
+            fillColor   = rgb(1, 2, 3),        -- Black
+            strokeColor = rgb(255, 255, 255),  -- White
+            roundedRectRadii = {
+                xRadius = 8,
+                yRadius = 8,
+            }
+        },
+        {
+            type = 'text',
+            text = content,
+            frame = {
+                x = 5,
+                y = 5,
+                w = '100%',
+                h = '100%',
+            }
+        }
+    )
 
     return {
         popup = popup,

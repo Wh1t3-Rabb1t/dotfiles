@@ -69,80 +69,6 @@ local function add_shift(mods)
 end
 
 
--- Construct a binding field.
---
--- Parameters:
---   (table):  Binding table declared in its respective registry
---
--- Calls:
---   add_shift()
---
--- Returns:
---   binding_field (table):  key, desc, and action data
---------------------------------------------------------------------------------
-local function bind( ... )
-    local binding_field = {}
-
-    for _, args in ipairs({ ... }) do
-        local key
-        local mods
-        local desc
-        local action_start
-
-        -- If a modifier was passed along with the key
-        if type(args[1]) == 'table' then
-            mods         = args[1]
-            key          = args[2]
-            desc         = args[3]
-            action_start = 4
-        else
-            key          = args[1]
-            desc         = args[2]
-            action_start = 3
-        end
-
-        -- Uppercase letters and shifted punctuation implicitly mean shift
-        if #key == 1 then
-            if key:match('%u') then
-                key  = key:lower()
-                mods = add_shift(mods)
-            elseif shift_chars[key] then
-                key  = shift_chars[key]
-                mods = add_shift(mods)
-            end
-        end
-
-        local action_count = #args - action_start + 1
-
-        local binding = {
-            key  = key,
-            desc = desc,
-        }
-
-        if mods then
-            binding.mods = mods
-        end
-
-        -- If one action is passed, store it as a function
-        if action_count == 1 then
-            binding.action = args[action_start]
-
-        -- If multiple actions are passed, store them as a table of functions
-        elseif action_count > 1 then
-            binding.action = {}
-
-            for i = action_start, #args do
-                table.insert(binding.action, args[i])
-            end
-        end
-
-        table.insert(binding_field, binding)
-    end
-
-    return binding_field
-end
-
-
 -- Normalize bindings with modifiers.
 --
 -- Parameters:
@@ -225,26 +151,6 @@ local function create_popup(content, frame)
     )
 
     return popup
-end
-
-
--- Get the width / height of the popup window.
---
--- Parameters:
---   content (string):  Formatted key / action bindings list
---
--- Returns:
---   (table):  Frame data corresponding to the 'size' of the text block passed
---------------------------------------------------------------------------------
-local function fmt_popup_frame(content)
-    local size   = hs.drawing.getTextDrawingSize(content)
-    local width  = math.max(size.w)
-    local height = math.max(size.h)
-
-    return {
-        w = (width + 10),
-        h = (height + 10),
-    }
 end
 
 
@@ -362,6 +268,26 @@ local function fmt_menu_text(app_name, binding_tbl)
 end
 
 
+-- Get the width / height of the popup window.
+--
+-- Parameters:
+--   content (string):  Formatted key / action bindings list
+--
+-- Returns:
+--   (table):  Frame data corresponding to the 'size' of the text block passed
+--------------------------------------------------------------------------------
+local function fmt_popup_frame(content)
+    local size   = hs.drawing.getTextDrawingSize(content)
+    local width  = math.max(size.w)
+    local height = math.max(size.h)
+
+    return {
+        w = (width + 10),
+        h = (height + 10),
+    }
+end
+
+
 -- Create binding popup menus.
 --
 -- Parameters:
@@ -437,9 +363,10 @@ end
 -- Pack binding lookup table.
 --
 -- Parameters:
---   binding_tbl (table):
+--   binding_tbl (table):  The category field declared in runtime_keymaps
 --
 -- Calls:
+--   add_shift()
 --   binding_id()
 --   queue_actions()
 --
@@ -451,7 +378,21 @@ local function fmt_binding_tbl(binding_tbl)
 
     for _, category in ipairs(binding_tbl) do
         for _, v in ipairs(category.bindings) do
-            local lookup_key = binding_id(v.key, v.mods)
+            local key  = v.key
+            local mods = v.mods
+
+            -- Uppercase letters and shifted punctuation implicitly mean shift
+            if #key == 1 then
+                if key:match('%u') then
+                    key  = key:lower()
+                    mods = add_shift(mods)
+                elseif shift_chars[key] then
+                    key  = shift_chars[key]
+                    mods = add_shift(mods)
+                end
+            end
+
+            local lookup_key = binding_id(key, mods)
 
             lookup[lookup_key] = {
                 action    = queue_actions(v.action),
@@ -555,18 +496,17 @@ end
 --------------------------------------------------------------------------------
 local function create_mouse_tap()
     local events = hs.eventtap.event
-    local types  = events.types
 
     local event_types = {
         events.types.keyUp,
         events.types.keyDown,
     }
 
-
     local tap = hs.eventtap.new(event_types, function(event)
         local event_type = event:getType()
         local keycode    = event:getKeyCode()
         local key        = hs.keycodes.map[keycode]
+
         local consumed   = state.mouse.consumed
         local directions = state.mouse.active_directions
 
@@ -575,7 +515,7 @@ local function create_mouse_tap()
         end
 
         -- Key down
-        if event_type == types.keyDown then
+        if event_type == events.types.keyDown then
             local flags = event:getFlags()
             local mods  = {}
 
@@ -607,7 +547,7 @@ local function create_mouse_tap()
             end
 
         -- Key up
-        elseif event_type == types.keyUp then
+        elseif event_type == events.types.keyUp then
             local was_consumed = consumed[keycode]
 
             consumed[keycode]   = nil
@@ -640,12 +580,13 @@ end
 --   cache.initialized
 --------------------------------------------------------------------------------
 function M.init()
-    -- Pass each binding table in apps.* to the bind() fn for processing
-    for _, categories in pairs(keymaps.apps) do
-        for _, category in ipairs(categories) do
-            category.bindings = bind(table.unpack(category.bindings))
-        end
-    end
+
+    -- -- Pass each binding table in apps.* to the bind() fn for processing
+    -- for _, categories in pairs(keymaps.apps) do
+    --     for _, category in ipairs(categories) do
+    --         category.bindings = bind(table.unpack(category.bindings))
+    --     end
+    -- end
 
     -- Temporary insert bindings
     cache.assets.insert = fmt_binding_popups('insert', {

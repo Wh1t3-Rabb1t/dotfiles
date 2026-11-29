@@ -2,11 +2,10 @@ local M = {}
 
 local wk = require('wk')
 local qt = require('quit_timer')
+local grid = require('jump_grids')
 local mouse = require('mouse')
-local jg = require('jump_grids')
 
 local keys = {
-
 
     {
         -- Hot reload hammerspoon
@@ -38,7 +37,7 @@ local keys = {
     },
 
     {
-        -- Which key launcher
+        -- Mouse launcher
         key    = 'a', mods = { 'ctrl' },
         action = function()
             mouse.launch()
@@ -49,13 +48,13 @@ local keys = {
     -- ----------------------------------------------------------------------------
     -- {   -- Jump grid testing
     --     key       = 'a', mods = { 'ctrl' },
-    --     action    = function() jg.show()() end,
-    --     on_key_up = function() jg.hide()() end,
+    --     action    = function() gridg.show()() end,
+    --     on_key_up = function() gridg.hide()() end,
     -- },
     -- {   -- Jump grid testing
     --     key       = 's', mods = { 'ctrl' },
-    --     action    = function() jg.show('w')() end,
-    --     on_key_up = function() jg.hide()() end,
+    --     action    = function() grid.show('w')() end,
+    --     on_key_up = function() grid.hide()() end,
     -- },
     -- ----------------------------------------------------------------------------
 

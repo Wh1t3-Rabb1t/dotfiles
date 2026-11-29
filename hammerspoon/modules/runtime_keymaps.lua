@@ -55,8 +55,8 @@ M.apps.wk = {
     {
         category = 'Windows',
         bindings = {
-            { key = ':', desc = 'Next window', action = win.cycle_open('next')                       },
-            { key = 'H', desc = 'Prev window', action = win.cycle_open('prev')                       },
+            -- { key = ':', desc = 'Next window', action = win.cycle_open('next')                       },
+            -- { key = 'H', desc = 'Prev window', action = win.cycle_open('prev')                       },
             { key = 'n', desc = 'Open window', action = { wk.send_keys({'cmd'}, 'n'), wk.refresh() } },
             { key = 'm', desc = 'Open tab',    action = { wk.send_keys({'cmd'}, 't'), wk.refresh() } },
             { key = 'W', desc = 'Close tab',   action = { wk.send_keys({'cmd'}, 'w'), wk.refresh() } },
@@ -84,14 +84,14 @@ M.apps.wk = {
             { key = 'Y', desc = 'Opacity down',    action = wk.opacity('down')    },
         },
     },
-    {
-        category = 'Clipboard',
-        bindings = {
-            { key = 'c', desc = 'Copy',  action = wk.send_keys({'cmd'}, 'c') },
-            { key = 'x', desc = 'Cut',   action = wk.send_keys({'cmd'}, 'x') },
-            { key = 'v', desc = 'Paste', action = wk.send_keys({'cmd'}, 'v') },
-        },
-    },
+    -- {
+    --     category = 'Clipboard',
+    --     bindings = {
+    --         { key = 'c', desc = 'Copy',  action = wk.send_keys({'cmd'}, 'c') },
+    --         { key = 'x', desc = 'Cut',   action = wk.send_keys({'cmd'}, 'x') },
+    --         { key = 'v', desc = 'Paste', action = wk.send_keys({'cmd'}, 'v') },
+    --     },
+    -- },
     {
         category = 'Brightness',
         bindings = {
@@ -187,7 +187,7 @@ M.apps['Brave Browser'] = {
             -- { key = 'E', desc = 'Top',     action = wk.send_keys({}, 'home')                    },
             -- { key = 'D', desc = 'Bottom',  action = wk.send_keys({}, 'end')                     },
             -- { key = 'R', desc = 'Reload',  action = wk.send_keys({'cmd'}, 'r')                  },
-            -- { key = 'F', desc = 'Search',  action = { wk.send_keys({'cmd'}, 'f'), wk.insert() } },
+            -- { key = '/', desc = 'Search',  action = { wk.send_keys({'cmd'}, 'f'), wk.insert() } },
         },
     },
     {
@@ -251,9 +251,8 @@ M.apps.kitty = {
             { key = ';', desc = 'Next',     action = wk.send_keys({'ctrl'}, 'pageup')   },
             { key = 'h', desc = 'Previous', action = wk.send_keys({'ctrl'}, 'pagedown') },
 
-            { key = ';', desc = 'Next',     action = wk.send_keys({'ctrl'}, 'end')  },
-            { key = 'h', desc = 'Previous', action = wk.send_keys({'ctrl'}, 'home') },
-
+            -- { key = ';', desc = 'Next',     action = wk.send_keys({'ctrl'}, 'pageup')   },
+            -- { key = 'h', desc = 'Previous', action = wk.send_keys({'ctrl'}, 'pagedown') },
         },
     },
     {

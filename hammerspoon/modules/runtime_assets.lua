@@ -14,36 +14,47 @@ local queue = {
     items   = {},
 }
 
-local shift_chars = {
-    ['`'] = '~',
-    ['1'] = '!',
-    ['2'] = '@',
-    ['3'] = '#',
-    ['4'] = '$',
-    ['5'] = '%',
-    ['6'] = '^',
-    ['7'] = '&',
-    ['8'] = '*',
-    ['9'] = '(',
-    ['0'] = ')',
-    ['-'] = '_',
-    ['='] = '+',
-    ['['] = '{',
-    [']'] = '}',
-    [';'] = ':',
-    ["'"] = '"',
-    [','] = '<',
-    ['.'] = '>',
-    ['/'] = '?',
-    ['\\'] = '|',
-}
-
 local mod_names = {
     cmd   = 'cmd',
     ctrl  = 'ctrl',
     alt   = 'alt',
     shift = 'shift',
 }
+
+local char_pairs = {
+    '~',  '`',
+    '!',  '1',
+    '@',  '2',
+    '#',  '3',
+    '$',  '4',
+    '%',  '5',
+    '^',  '6',
+    '&',  '7',
+    '*',  '8',
+    '(',  '9',
+    ')',  '0',
+    '_',  '-',
+    '+',  '=',
+    '{',  '[',
+    '}',  ']',
+    '"',  "'",
+    '<',  ',',
+    '>',  '.',
+    ':',  ';',
+    '?',  '/',
+    '|',  '\\',
+}
+
+local shifted_chars = {}
+local base_chars    = {}
+
+for i = 1, #char_pairs, 2 do
+    local shifted = char_pairs[i]
+    local base    = char_pairs[i + 1]
+
+    shifted_chars[shifted] = base
+    base_chars[base]       = shifted
+end
 
 
 -- Format rgb table.
@@ -66,6 +77,52 @@ local function rgb(r, g, b, opacity)
         blue  = b / 255,
         alpha = opacity,
     }
+end
+
+
+-- Queue chained actions (i.e. launch window then display related popup).
+--
+-- Parameters:
+--   (table):  Action(s) to be queued for execution at runtime
+--
+-- State changes:
+--   queue.items
+--   queue.running
+--------------------------------------------------------------------------------
+local function queue_actions( ... )
+    local actions = { ... }
+
+    return function()
+        for _, action in ipairs(actions) do
+            if type(action) == 'function' then
+                table.insert(queue.items, action)
+
+            elseif type(action) == 'table' then
+                for _, job in ipairs(action) do
+                    table.insert(queue.items, job)
+                end
+            end
+        end
+
+        if queue.running then
+            return
+        end
+
+        queue.running = true
+
+        local function next_job()
+            local job = table.remove(queue.items, 1)
+
+            if not job then
+                queue.running = false
+                return
+            end
+
+            job(next_job)
+        end
+
+        next_job()
+    end
 end
 
 
@@ -131,8 +188,8 @@ local function fmt_key_combinations(binding_tbl)
             if key:match('^[a-z]$') then
                 key           = key:upper()
                 consume_shift = true
-            elseif shift_chars[key] then
-                key           = shift_chars[key]
+            elseif base_chars[key] then
+                key           = base_chars[key]
                 consume_shift = true
             end
 
@@ -280,52 +337,6 @@ local function fmt_binding_popups(app_name, binding_tbl)
 end
 
 
--- Queue chained actions (i.e. launch window then display related popup).
---
--- Parameters:
---   (table):  Action(s) to be queued for execution at runtime
---
--- State changes:
---   queue.items
---   queue.running
---------------------------------------------------------------------------------
-local function queue_actions( ... )
-    local actions = { ... }
-
-    return function()
-        for _, action in ipairs(actions) do
-            if type(action) == 'function' then
-                table.insert(queue.items, action)
-
-            elseif type(action) == 'table' then
-                for _, job in ipairs(action) do
-                    table.insert(queue.items, job)
-                end
-            end
-        end
-
-        if queue.running then
-            return
-        end
-
-        queue.running = true
-
-        local function next_job()
-            local job = table.remove(queue.items, 1)
-
-            if not job then
-                queue.running = false
-                return
-            end
-
-            job(next_job)
-        end
-
-        next_job()
-    end
-end
-
-
 -- Pack binding lookup table.
 --
 -- Parameters:
@@ -352,8 +363,8 @@ local function fmt_binding_tbl(binding_tbl)
                 if key:match('%u') then
                     key  = key:lower()
                     mods = add_shift(mods)
-                elseif shift_chars[key] then
-                    key  = shift_chars[key]
+                elseif shifted_chars[key] then
+                    key  = shifted_chars[key]
                     mods = add_shift(mods)
                 end
             end
@@ -409,6 +420,12 @@ local function create_event_tap()
             if flags.alt   then table.insert(mods, 'alt') end
             if flags.ctrl  then table.insert(mods, 'ctrl') end
             if flags.shift then table.insert(mods, 'shift') end
+
+            -- print(key)
+            -- for i, v in pairs(mods) do
+            --     print(i)
+            --     print(v)
+            -- end
 
             local lookup_key = binding_id(key, mods)
             local app_lookup = cache.lookup[app_name] or {}
@@ -546,14 +563,6 @@ end
 --   cache.initialized
 --------------------------------------------------------------------------------
 function M.init()
-
-    -- -- Pass each binding table in apps.* to the bind() fn for processing
-    -- for _, categories in pairs(keymaps.apps) do
-    --     for _, category in ipairs(categories) do
-    --         category.bindings = bind(table.unpack(category.bindings))
-    --     end
-    -- end
-
     -- Temporary insert bindings
     cache.assets.insert = fmt_binding_popups('insert', {
         {

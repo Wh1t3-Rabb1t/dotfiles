@@ -126,6 +126,28 @@ local function queue_actions( ... )
 end
 
 
+-- Get the currently active modifiers.
+--
+-- Parameters:
+--   event (table):  hs.event object
+--
+-- Return:
+--   mods (table):  Modifier string names
+--------------------------------------------------------------------------------
+local function get_mods(event)
+    local mods = {}
+
+    local flags = event:getFlags()
+
+    if flags.cmd   then table.insert(mods, 'cmd') end
+    if flags.alt   then table.insert(mods, 'alt') end
+    if flags.ctrl  then table.insert(mods, 'ctrl') end
+    if flags.shift then table.insert(mods, 'shift') end
+
+    return mods
+end
+
+
 -- Add shift modifier to a binding declaration using an uppercase letter.
 --
 -- Parameters:
@@ -261,11 +283,12 @@ local function fmt_menu_text(app_name, binding_tbl)
         -- Category bindings
         for i, binding in ipairs(category.bindings) do
             local display = fmt_key_combinations(binding)
+            local desc    = (binding.desc and binding.desc) or binding.on_down.desc
 
             text = text
                 .. styled_text.new(fmt:format(display), styles.key)
                 .. styled_text.new('-> ', styles.arrow)
-                .. styled_text.new(binding.desc, styles.desc)
+                .. styled_text.new(desc, styles.desc)
                 .. ' '
 
             if i < #category.bindings then
@@ -296,7 +319,7 @@ end
 -- Returns:
 --   (table):  Popup contents and frame data
 --------------------------------------------------------------------------------
-local function fmt_binding_popups(app_name, binding_tbl)
+local function fmt_popups(app_name, binding_tbl)
     local content = fmt_menu_text(app_name, binding_tbl)
     local size    = hs.drawing.getTextDrawingSize(content)
 
@@ -350,7 +373,7 @@ end
 -- Returns:
 --   lookup (table):  Key/fn pairs to be executed by the eventtap at runtime
 --------------------------------------------------------------------------------
-local function fmt_binding_tbl(binding_tbl)
+local function fmt_lookup(binding_tbl)
     local lookup = {}
 
     for _, category in ipairs(binding_tbl) do
@@ -371,10 +394,15 @@ local function fmt_binding_tbl(binding_tbl)
 
             local lookup_key = binding_id(key, mods)
 
+            local action = (v.on_down and v.on_down.action) or v.action
+            local on_up  = v.on_up and v.on_up.action
+
             lookup[lookup_key] = {
-                action    = queue_actions(v.action),
-                direction = state.mouse.move_actions[v.action],
+                on_down   = queue_actions(action),
+                on_up     = on_up and queue_actions(on_up),
+                direction = state.mouse.move_actions[action],
             }
+
         end
     end
 
@@ -408,31 +436,18 @@ local function create_event_tap()
 
         -- Key events
         if event:getType() == events.types.keyDown then
-            local flags    = event:getFlags()
             local keycode  = event:getKeyCode()
             local key      = hs.keycodes.map[keycode]
             local win      = state.windows.curr_win or hs.window.focusedWindow()
             local app_name = win:application():name()
 
-            local mods = {}
-
-            if flags.cmd   then table.insert(mods, 'cmd') end
-            if flags.alt   then table.insert(mods, 'alt') end
-            if flags.ctrl  then table.insert(mods, 'ctrl') end
-            if flags.shift then table.insert(mods, 'shift') end
-
-            -- print(key)
-            -- for i, v in pairs(mods) do
-            --     print(i)
-            --     print(v)
-            -- end
-
+            local mods       = get_mods(event)
             local lookup_key = binding_id(key, mods)
             local app_lookup = cache.lookup[app_name] or {}
-            local binding    = cache.lookup.wk[lookup_key] or app_lookup[lookup_key]
+            local action     = cache.lookup.wk[lookup_key] or app_lookup[lookup_key]
 
-            if binding then
-                binding.action()
+            if action then
+                action.on_down()
             end
 
             return true
@@ -499,29 +514,22 @@ local function create_mouse_tap()
 
         -- Key down
         if event_type == events.types.keyDown then
-            local flags = event:getFlags()
-            local mods  = {}
-
-            if flags.cmd   then table.insert(mods, 'cmd') end
-            if flags.alt   then table.insert(mods, 'alt') end
-            if flags.ctrl  then table.insert(mods, 'ctrl') end
-            if flags.shift then table.insert(mods, 'shift') end
-
+            local mods       = get_mods(event)
             local lookup_key = binding_id(key, mods)
-            local binding    = cache.lookup.mouse[lookup_key]
+            local action     = cache.lookup.mouse[lookup_key]
 
-            if binding then
+            if action then
                 consumed[keycode] = true
 
-                if binding.direction then
+                if action.direction then
                     -- Ignore autorepeat for an already-held key
                     if not directions[keycode] then
-                        directions[keycode] = binding.direction
+                        directions[keycode] = action.direction
 
-                        binding.action()
+                        action.on_down()
                     end
                 else
-                    binding.action()
+                    action.on_down()
                 end
 
                 return true
@@ -541,6 +549,14 @@ local function create_mouse_tap()
                 mouse.stop_movement_timer()()
             end
 
+            local mods       = get_mods(event)
+            local lookup_key = binding_id(key, mods)
+            local action     = cache.lookup.mouse[lookup_key]
+
+            if action and type(action.on_up) == 'function' then
+                action.on_up()
+            end
+
             return was_consumed == true
         end
 
@@ -555,16 +571,17 @@ end
 -- Init module.
 --
 -- Calls:
---   fmt_binding_tbl()
---   fmt_binding_popups()
+--   fmt_lookup()
+--   fmt_popups()
 --   create_event_tap()
+--   create_mouse_tap()
 --
 -- State changes:
 --   cache.initialized
 --------------------------------------------------------------------------------
 function M.init()
     -- Temporary insert bindings
-    cache.assets.insert = fmt_binding_popups('insert', {
+    cache.assets.insert = fmt_popups('insert', {
         {
             category = 'Bound until invoked',
             bindings = {
@@ -576,8 +593,8 @@ function M.init()
 
     -- Runtime bindings/assets
     for app_name, bindings in pairs(keymaps.apps) do
-        cache.lookup[app_name] = fmt_binding_tbl(bindings)
-        cache.assets[app_name] = fmt_binding_popups(app_name, bindings)
+        cache.lookup[app_name] = fmt_lookup(bindings)
+        cache.assets[app_name] = fmt_popups(app_name, bindings)
     end
 
     -- Create taps

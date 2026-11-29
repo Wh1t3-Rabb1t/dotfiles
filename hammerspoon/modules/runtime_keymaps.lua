@@ -10,7 +10,7 @@ local wifi    = require('wifi')
 M.apps = {}
 
 
--- Mouse controll bindings.
+-- Mouse control bindings.
 --------------------------------------------------------------------------------
 M.apps.mouse = {
     {
@@ -22,16 +22,18 @@ M.apps.mouse = {
             { key = 'l', desc = 'Right', action = mouse.move('right') },
         },
     },
-    -- {
-    --     category = 'Grid',
-    --     bindings = {
-    --         {
-    --             key      = ';',
-    --             on_up   = { desc = 'Show', action = grid.show() },
-    --             on_down = { desc = 'Hide', action = grid.hide() },
-    --         },
-    --     },
-    -- },
+
+    {
+        category = 'Grid',
+        bindings = {
+            {
+                key     = ';',
+                on_down = { desc = 'Show', action = grid.show() },
+                on_up   = { desc = 'Hide', action = grid.hide() },
+            },
+        },
+    },
+
     {
         category = 'Scroll',
         bindings = {

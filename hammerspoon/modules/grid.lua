@@ -66,31 +66,6 @@ local PULSE_INTERVAL = 1 / 60
 local PULSE_SCALE    = 2.5
 
 
--- Set the visibility of a position's ring and letter.
---
--- Parameters:
---   position (table):  Target position
---   visible  (boolean): Whether its elements should be displayed
---------------------------------------------------------------------------------
-local function set_position_visible(position, visible)
-    local elements = position_elements[position.key]
-
-    if not elements then
-        return
-    end
-
-    local action = visible and nil or 'skip'
-
-    if elements.ring then
-        canvas[elements.ring].action = visible and 'stroke' or action
-    end
-
-    if elements.letter then
-        canvas[elements.letter].action = visible and 'strokeAndFill' or action
-    end
-end
-
-
 -- Stop and destroy the current ring animation.
 --
 -- State changes:
@@ -113,9 +88,9 @@ end
 -- Animate a ring at the selected position.
 --
 -- Parameters:
---   frame      (table):   Frame used to calculate the selected position
---   position   (table):   Selected grid position
---   text_size  (number):  Current grid text size
+--   frame     (table):   Frame used to calculate the selected position
+--   position  (table):   Selected grid position
+--   text_size (number):  Current grid text size
 --
 -- Calls:
 --   clear_pulse()
@@ -192,63 +167,6 @@ local function animate_ring(frame, position, text_size)
             clear_pulse()
         end
     end)
-end
-
-
--- Calculate the enclosing cell for a selected position.
---
--- Parameters:
---   frame    (table):  Parent grid frame
---   position (table):  Selected position
---
--- Returns:
---   (table):  The x, y, w, h values for the target position
---------------------------------------------------------------------------------
-local function get_subgrid_frame(frame, position)
-    local width  = frame.w / 3
-    local height = frame.h / 3
-
-    local centerX = frame.x + (position.x * frame.w)
-    local centerY = frame.y + (position.y * frame.h)
-
-    return {
-        x = centerX - width / 2,
-        y = centerY - height / 2,
-        w = width,
-        h = height,
-    }
-end
-
-
--- Update letter geometry and corresponding ring radius.
---
--- Parameters:
---   text_size (number):  Desired font size
---   frame     (table):   Current canvas frame
---
--- State changes:
---   Updates canvas textSize, text frames and circle radii.
---------------------------------------------------------------------------------
-local function set_visual_size(text_size, frame)
-    local scale         = text_size / conf.textSize
-    local text_box_size = conf.textBoxSize * scale
-
-    for _, element in ipairs(letter_elements) do
-        local position = element.position
-
-        canvas[element.index].textSize = text_size
-
-        canvas[element.index].frame = {
-            x = position.x * frame.w - text_box_size / 2,
-            y = position.y * frame.h - text_box_size / 2 + conf.textOffsetY * scale,
-            w = text_box_size,
-            h = text_box_size,
-        }
-    end
-
-    for _, element in ipairs(ring_elements) do
-        canvas[element].radius = conf.ringRadius * scale
-    end
 end
 
 
@@ -347,22 +265,48 @@ end
 
 -- Render the grid using the current frame and text size.
 --
--- Calls:
---   set_position_visible()
---   set_visual_size()
---
 -- State changes:
 --   state.grid.main_displayed
 --------------------------------------------------------------------------------
 local function render_grid()
-    set_position_visible(
-        positions_by_key[string.lower(conf.center)],
-        not subgrid_active
-    )
+    local position = positions_by_key[string.lower(conf.center)]
+    local visible  = not subgrid_active
+    local elements = position_elements[position.key]
 
+    if not elements then
+        return
+    end
+
+    local action = visible and nil or 'skip'
+
+    -- Set the visibility of a position's ring and letter
+    if elements.ring then
+        canvas[elements.ring].action = visible and 'stroke' or action
+    end
+    if elements.letter then
+        canvas[elements.letter].action = visible and 'strokeAndFill' or action
+    end
+
+    -- Update letter geometry and corresponding ring radius
     canvas:frame(grid_frame)
 
-    set_visual_size(grid_text_size, grid_frame)
+    local scale         = grid_text_size / conf.textSize
+    local text_box_size = conf.textBoxSize * scale
+
+    for _, v in ipairs(letter_elements) do
+        canvas[v.index].textSize = grid_text_size
+
+        canvas[v.index].frame = {
+            x = v.position.x * grid_frame.w - text_box_size / 2,
+            y = v.position.y * grid_frame.h - text_box_size / 2 + conf.textOffsetY * scale,
+            w = text_box_size,
+            h = text_box_size,
+        }
+    end
+
+    for _, v in ipairs(ring_elements) do
+        canvas[v].radius = conf.ringRadius * scale
+    end
 
     canvas:show(0)
 
@@ -411,7 +355,6 @@ end
 --   position (table):  Selected position
 --
 -- Calls:
---   get_subgrid_frame()
 --   render_grid()
 --
 -- State changes:
@@ -420,7 +363,18 @@ end
 --   subgrid_active
 --------------------------------------------------------------------------------
 local function show_subgrid(position)
-    grid_frame = get_subgrid_frame(grid_frame, position)
+    -- Calculate the enclosing cell for a selected position
+    local width   = grid_frame.w / 3
+    local height  = grid_frame.h / 3
+    local centerX = grid_frame.x + (position.x * grid_frame.w)
+    local centerY = grid_frame.y + (position.y * grid_frame.h)
+
+    grid_frame = {
+        x = centerX - width / 2,
+        y = centerY - height / 2,
+        w = width,
+        h = height,
+    }
 
     grid_text_size = math.max(
         grid_text_size / 3,
@@ -429,6 +383,7 @@ local function show_subgrid(position)
 
     subgrid_active = true
 
+    -- Display the sub grid
     render_grid()
 end
 

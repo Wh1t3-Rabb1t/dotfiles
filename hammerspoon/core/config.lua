@@ -28,7 +28,7 @@ M.grid = {
     lineStroke  = 2,
     lineColor   = { white = 1, alpha = 0.5 },
     ringVisible = true,
-    lineVisible = true,
+    lineVisible = false,
 
     -- Grid jump invocation key bindings
     topLeft      = 'w',  -- Top left

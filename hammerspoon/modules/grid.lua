@@ -17,7 +17,8 @@ local positions = {
 }
 
 -- Look up a position by its assigned key
-local positions_by_key = {}
+local positions_by_key  = {}
+local position_elements = {}
 
 for _, position in ipairs(positions) do
     positions_by_key[string.lower(position.key)] = position
@@ -63,6 +64,31 @@ local pulse_timer
 local PULSE_DURATION = 0.28
 local PULSE_INTERVAL = 1 / 60
 local PULSE_SCALE    = 2.5
+
+
+-- Set the visibility of a position's ring and letter.
+--
+-- Parameters:
+--   position (table):  Target position
+--   visible  (boolean): Whether its elements should be displayed
+--------------------------------------------------------------------------------
+local function set_position_visible(position, visible)
+    local elements = position_elements[position.key]
+
+    if not elements then
+        return
+    end
+
+    local action = visible and nil or 'skip'
+
+    if elements.ring then
+        canvas[elements.ring].action = visible and 'stroke' or action
+    end
+
+    if elements.letter then
+        canvas[elements.letter].action = visible and 'strokeAndFill' or action
+    end
+end
 
 
 -- Stop and destroy the current ring animation.
@@ -283,6 +309,9 @@ local function create_canvas(win_frame)
             })
 
             ring_elements[#ring_elements + 1] = idx
+
+            position_elements[position.key]      = position_elements[position.key] or {}
+            position_elements[position.key].ring = idx
         end
     end
 
@@ -307,6 +336,9 @@ local function create_canvas(win_frame)
             index    = idx,
             position = position,
         }
+
+        position_elements[position.key]        = position_elements[position.key] or {}
+        position_elements[position.key].letter = idx
     end
 
     return canvas
@@ -316,12 +348,18 @@ end
 -- Render the grid using the current frame and text size.
 --
 -- Calls:
+--   set_position_visible()
 --   set_visual_size()
 --
 -- State changes:
 --   state.grid.main_displayed
 --------------------------------------------------------------------------------
 local function render_grid()
+    set_position_visible(
+        positions_by_key[string.lower(conf.center)],
+        not subgrid_active
+    )
+
     canvas:frame(grid_frame)
 
     set_visual_size(grid_text_size, grid_frame)

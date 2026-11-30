@@ -21,40 +21,53 @@ local mod_names = {
     shift = 'shift',
 }
 
-local char_pairs = {
-    '~',  '`',
-    '!',  '1',
-    '@',  '2',
-    '#',  '3',
-    '$',  '4',
-    '%',  '5',
-    '^',  '6',
-    '&',  '7',
-    '*',  '8',
-    '(',  '9',
-    ')',  '0',
-    '_',  '-',
-    '+',  '=',
-    '{',  '[',
-    '}',  ']',
-    '"',  "'",
-    '<',  ',',
-    '>',  '.',
-    ':',  ';',
-    '?',  '/',
-    '|',  '\\',
+local base_chars = {
+    ['`'] = '~',
+    ['1'] = '!',
+    ['2'] = '@',
+    ['3'] = '#',
+    ['4'] = '$',
+    ['5'] = '%',
+    ['6'] = '^',
+    ['7'] = '&',
+    ['8'] = '*',
+    ['9'] = '(',
+    ['0'] = ')',
+    ['-'] = '_',
+    ['='] = '+',
+    ['['] = '{',
+    [']'] = '}',
+    ["'"] = '"',
+    [','] = '<',
+    ['.'] = '>',
+    [';'] = ':',
+    ['/'] = '?',
+    ['\\'] = '|',
 }
 
-local shifted_chars = {}
-local base_chars    = {}
-
-for i = 1, #char_pairs, 2 do
-    local shifted = char_pairs[i]
-    local base    = char_pairs[i + 1]
-
-    shifted_chars[shifted] = base
-    base_chars[base]       = shifted
-end
+local shifted_chars = {
+    ['~'] = '`',
+    ['!'] = '1',
+    ['@'] = '2',
+    ['#'] = '3',
+    ['$'] = '4',
+    ['%'] = '5',
+    ['^'] = '6',
+    ['&'] = '7',
+    ['*'] = '8',
+    ['('] = '9',
+    [')'] = '0',
+    ['_'] = '-',
+    ['+'] = '=',
+    ['{'] = '[',
+    ['}'] = ']',
+    ['"'] = "'",
+    ['<'] = ',',
+    ['>'] = '.',
+    [':'] = ';',
+    ['?'] = '/',
+    ['|'] = '\\',
+}
 
 
 -- Format rgb table.
@@ -394,13 +407,13 @@ local function fmt_lookup(binding_tbl)
 
             local lookup_key = binding_id(key, mods)
 
-            local action = (v.on_down and v.on_down.action) or v.action
-            local on_up  = v.on_up and v.on_up.action
+            local on_down = (v.on_down and v.on_down.action) or v.action
+            local on_up   = v.on_up and v.on_up.action
 
             lookup[lookup_key] = {
-                on_down   = queue_actions(action),
+                on_down   = queue_actions(on_down),
                 on_up     = on_up and queue_actions(on_up),
-                direction = state.mouse.move_actions[action],
+                direction = state.mouse.move_actions[on_down],
             }
 
         end
@@ -413,6 +426,7 @@ end
 -- Create the main orchestrator event tap.
 --
 -- Calls:
+--   get_mods()
 --   binding_id()
 --   mouse.press()
 --   mouse.release()
@@ -433,20 +447,20 @@ local function create_event_tap()
     }
 
     local tap = hs.eventtap.new(event_types, function(event)
+        local keycode    = event:getKeyCode()
+        local key        = hs.keycodes.map[keycode]
+        local mods       = get_mods(event)
+        local lookup_key = binding_id(key, mods)
 
         -- Key events
         if event:getType() == events.types.keyDown then
-            local keycode  = event:getKeyCode()
-            local key      = hs.keycodes.map[keycode]
             local win      = state.windows.curr_win or hs.window.focusedWindow()
             local app_name = win:application():name()
 
-            local mods       = get_mods(event)
-            local lookup_key = binding_id(key, mods)
             local app_lookup = cache.lookup[app_name] or {}
             local action     = cache.lookup.wk[lookup_key] or app_lookup[lookup_key]
 
-            if action then
+            if action and type(action.on_down) == 'function' then
                 action.on_down()
             end
 
@@ -480,6 +494,7 @@ end
 -- Create the main orchestrator mouse tap.
 --
 -- Calls:
+--   get_mods()
 --   binding_id()
 --   mouse.press()
 --   mouse.release()
@@ -505,19 +520,19 @@ local function create_mouse_tap()
         local keycode    = event:getKeyCode()
         local key        = hs.keycodes.map[keycode]
 
-        local consumed   = state.mouse.consumed
-        local directions = state.mouse.active_directions
-
         if not key then
             return false
         end
 
+        local mods       = get_mods(event)
+        local lookup_key = binding_id(key, mods)
+        local action     = cache.lookup.mouse[lookup_key]
+
+        local consumed   = state.mouse.consumed
+        local directions = state.mouse.active_directions
+
         -- Key down
         if event_type == events.types.keyDown then
-            local mods       = get_mods(event)
-            local lookup_key = binding_id(key, mods)
-            local action     = cache.lookup.mouse[lookup_key]
-
             if action then
                 consumed[keycode] = true
 
@@ -549,10 +564,7 @@ local function create_mouse_tap()
                 mouse.stop_movement_timer()()
             end
 
-            local mods       = get_mods(event)
-            local lookup_key = binding_id(key, mods)
-            local action     = cache.lookup.mouse[lookup_key]
-
+            -- Perform key_up action if present
             if action and type(action.on_up) == 'function' then
                 action.on_up()
             end

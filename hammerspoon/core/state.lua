@@ -2,6 +2,11 @@ local M = {}
 
 -- Commented out entries are populated on init
 
+M.grid = {
+    main_displayed = false,
+    sub_displayed  = false,
+}
+
 M.mouse = {
     tap_active        = false,
     corner            = 'bottom_right',

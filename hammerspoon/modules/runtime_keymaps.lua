@@ -2,7 +2,7 @@ local M = {}
 
 local wk      = require('wk')
 local mouse   = require('mouse')
-local grid    = require('jump_grids')
+local grid    = require('grid')
 local screens = require('screens')
 local win     = require('windows')
 local wifi    = require('wifi')
@@ -22,7 +22,6 @@ M.apps.mouse = {
             { key = 'l', desc = 'Right', action = mouse.move('right') },
         },
     },
-
     {
         category = 'Grid',
         bindings = {
@@ -33,7 +32,6 @@ M.apps.mouse = {
             },
         },
     },
-
     {
         category = 'Scroll',
         bindings = {

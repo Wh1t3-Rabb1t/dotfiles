@@ -1,8 +1,7 @@
 local M = {}
 
-local wk = require('wk')
-local qt = require('quit_timer')
--- local grid = require('grid')
+local wk    = require('wk')
+local qt    = require('quit_timer')
 local mouse = require('mouse')
 
 local keys = {
@@ -43,20 +42,6 @@ local keys = {
             mouse.launch()
         end,
     },
-
-
-    -- ----------------------------------------------------------------------------
-    -- {   -- Jump grid testing
-    --     key       = 'a', mods = { 'ctrl' },
-    --     action    = function() gridg.show()() end,
-    --     on_key_up = function() gridg.hide()() end,
-    -- },
-    -- {   -- Jump grid testing
-    --     key       = 's', mods = { 'ctrl' },
-    --     action    = function() grid.show('w')() end,
-    --     on_key_up = function() grid.hide()() end,
-    -- },
-    -- ----------------------------------------------------------------------------
 
 }
 

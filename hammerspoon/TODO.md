@@ -4,14 +4,15 @@
 
 ## IMMEDIATE TASKS:
 
+- Establish which modules have init() fns that need to be called on mouse or
+  wk init. i.e. 'mouse' requires 'grid' so grid.init() must be called inside
+  mouse.lauch().
+
 - Consider breaking app specific modules out of which key so they are
   accessible from either the wk or mouse module.
 
 - In the mouse module we need to have 'smart' popup placement. i.e. popups
   automatically move away from the cursor when it hovers over.
-
-- jump_grid show needs to bind each of the jump keys to jump to the
-  associated location.
 
 - Refactor wk_registry to account for key_up/key_down actions so we can
   implement hold specific actions in the event tap. (i.e. hold ';' to

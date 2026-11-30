@@ -5,7 +5,22 @@ local state = require('state')
 local cache = require('cache')
 
 
--- Configuration.
+-- Local state.
+--------------------------------------------------------------------------------
+local mouse_circle
+local movement_timer
+local animation_timer
+
+local is_pressed = false
+
+local scroll_state = {
+    direction   = false,
+    delta       = 1,
+    last_scroll = 0,
+}
+
+
+-- Constants.
 --------------------------------------------------------------------------------
 -- Movement interval/distance
 local MOVE_INTERVAL = 0.03
@@ -33,21 +48,6 @@ local COLOR = {
 local PADDING     = STROKE_WIDTH + 2
 local HALF_SIZE   = END_RADIUS + PADDING
 local CANVAS_SIZE = HALF_SIZE * 2
-
-
--- State.
---------------------------------------------------------------------------------
-local mouse_circle
-local movement_timer
-local animation_timer
-
-local is_pressed = false
-
-local scroll_state = {
-    direction   = false,
-    delta       = 1,
-    last_scroll = 0,
-}
 
 
 -- Move the mouse location.
@@ -428,6 +428,7 @@ end
 --   screens.init()
 --   apps.init()
 --   windows.init()
+--   grid.init()
 --   runtime_assets.init()
 --   util.toggle_popups()
 --   util.toggle_tap()
@@ -440,6 +441,7 @@ function M.launch()
     require('screens').init()
     require('apps').init()
     require('windows').init()
+    require('grid').init()
 
     -- Init runtime_assets if not already existing
     if not cache.initialized then

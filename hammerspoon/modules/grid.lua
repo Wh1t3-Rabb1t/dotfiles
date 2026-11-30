@@ -56,6 +56,118 @@ local subgrid_active = false
 local keytap
 local jump_actions = {}
 
+-- Ring animation
+local pulse_canvas
+local pulse_timer
+
+local PULSE_DURATION = 0.28
+local PULSE_INTERVAL = 1 / 60
+local PULSE_SCALE    = 2.5
+
+
+-- Stop and destroy the current ring animation.
+--
+-- State changes:
+--   pulse_canvas
+--   pulse_timer
+--------------------------------------------------------------------------------
+local function clear_pulse()
+    if pulse_timer then
+        pulse_timer:stop()
+        pulse_timer = nil
+    end
+
+    if pulse_canvas then
+        pulse_canvas:delete()
+        pulse_canvas = nil
+    end
+end
+
+
+-- Animate a ring at the selected position.
+--
+-- Parameters:
+--   frame      (table):   Frame used to calculate the selected position
+--   position   (table):   Selected grid position
+--   text_size  (number):  Current grid text size
+--
+-- Calls:
+--   clear_pulse()
+--
+-- State changes:
+--   pulse_canvas
+--   pulse_timer
+--------------------------------------------------------------------------------
+local function animate_ring(frame, position, text_size)
+    if not conf.ringVisible then
+        return
+    end
+
+    clear_pulse()
+
+    local scale        = text_size / conf.textSize
+    local start_radius = conf.ringRadius * scale
+    local end_radius   = start_radius * PULSE_SCALE
+
+    local padding  = conf.ringStroke + 2
+    local diameter = 2 * (end_radius + padding)
+    local center   = diameter / 2
+
+    local x = frame.x + position.x * frame.w
+    local y = frame.y + position.y * frame.h
+
+    local pulse = hs.canvas.new({
+        x = x - center,
+        y = y - center,
+        w = diameter,
+        h = diameter,
+    })
+
+    if not pulse then
+        return
+    end
+
+    pulse_canvas = pulse
+
+    pulse[1] = {
+        type        = 'circle',
+        action      = 'stroke',
+        center      = { x = center, y = center },
+        radius      = start_radius,
+        strokeWidth = conf.ringStroke,
+        strokeColor = conf.ringColor,
+    }
+
+    pulse:level(canvas:level())
+    pulse:show(0)
+    pulse:orderAbove(canvas)
+
+    local start_time = hs.timer.secondsSinceEpoch()
+
+    pulse_timer = hs.timer.doEvery(PULSE_INTERVAL, function()
+        if pulse_canvas ~= pulse then
+            return
+        end
+
+        local progress = math.min(
+            (hs.timer.secondsSinceEpoch() - start_time) / PULSE_DURATION,
+            1
+        )
+
+        -- Ease out the radius expansion
+        local eased = 1 - (1 - progress) ^ 3
+
+        pulse[1].radius = start_radius + (end_radius - start_radius) * eased
+
+        -- Fade the overlay until completely invisible
+        pulse:alpha(1 - progress)
+
+        if progress >= 1 then
+            clear_pulse()
+        end
+    end)
+end
+
 
 -- Calculate the enclosing cell for a selected position.
 --
@@ -311,8 +423,12 @@ end
 --   move_mouse()
 --   show_subgrid()
 --   hide_subgrid()
+--   animate_ring()
 --------------------------------------------------------------------------------
 local function select_position(position)
+    local frame     = grid_frame
+    local text_size = grid_text_size
+
     move_mouse(position)
 
     if not subgrid_active then
@@ -320,6 +436,8 @@ local function select_position(position)
     else
         hide_grid()
     end
+
+    animate_ring(frame, position, text_size)
 end
 
 

@@ -2,7 +2,7 @@ local M = {}
 
 local wk = require('wk')
 local qt = require('quit_timer')
-local grid = require('jump_grids')
+-- local grid = require('grid')
 local mouse = require('mouse')
 
 local keys = {

@@ -41,7 +41,7 @@ local mouse_circle
 local movement_timer
 local animation_timer
 
-local is_pressed   = false
+local is_pressed = false
 
 local scroll_state = {
     direction   = false,
@@ -409,12 +409,11 @@ function M.quit()
 
         M.stop_movement_timer()()
 
-        for key in pairs(state.mouse.active_directions) do
-            state.mouse.active_directions[key] = nil
+        for i in pairs(state.mouse.active_directions) do
+            state.mouse.active_directions[i] = nil
         end
-
-        for key in pairs(state.mouse.consumed) do
-            state.mouse.consumed[key] = nil
+        for i in pairs(state.mouse.consumed) do
+            state.mouse.consumed[i] = nil
         end
 
         done()
@@ -423,7 +422,7 @@ end
 
 
 --------------------------------------------------------------------------------
--- Start the mouse control module.
+-- Launch mouse control module.
 --
 -- Calls:
 --   screens.init()

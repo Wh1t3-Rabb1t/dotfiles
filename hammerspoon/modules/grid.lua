@@ -4,7 +4,7 @@ local state = require('state')
 local conf  = require('config').grid
 
 -- Position coordinates
-local positions = {
+local Positions = {
     { key = conf.topLeft,      x = 1 / 6, y = 1 / 6 },
     { key = conf.topCenter,    x = 1 / 2, y = 1 / 6 },
     { key = conf.topRight,     x = 5 / 6, y = 1 / 6 },
@@ -16,33 +16,29 @@ local positions = {
     { key = conf.bottomRight,  x = 5 / 6, y = 5 / 6 },
 }
 
--- Look up a position by its assigned key
-local positions_by_key  = {}
-local position_elements = {}
+local positions_by_key = {
+    [Positions[1].key] = Positions[1],
+    [Positions[2].key] = Positions[2],
+    [Positions[3].key] = Positions[3],
+    [Positions[4].key] = Positions[4],
+    [Positions[5].key] = Positions[5],
+    [Positions[6].key] = Positions[6],
+    [Positions[7].key] = Positions[7],
+    [Positions[8].key] = Positions[8],
+    [Positions[9].key] = Positions[9],
+}
 
-for _, position in ipairs(positions) do
-    positions_by_key[string.lower(position.key)] = position
-end
+-- Look up a position by its assigned key
+local position_elements = {}
 
 -- Grid lines
 local gridLines = {
-    {
-        { x = '33.33%', y = '0%'   },
-        { x = '33.33%', y = '100%' },
-    },
-    {
-        { x = '66.67%', y = '0%'   },
-        { x = '66.67%', y = '100%' },
-    },
-    {
-        { x = '0%',   y = '33.33%' },
-        { x = '100%', y = '33.33%' },
-    },
-    {
-        { x = '0%',   y = '66.67%' },
-        { x = '100%', y = '66.67%' },
-    },
+    { { x = '33.33%', y = '0%'     }, { x = '33.33%', y = '100%'   } },
+    { { x = '66.67%', y = '0%'     }, { x = '66.67%', y = '100%'   } },
+    { { x = '0%',     y = '33.33%' }, { x = '100%',   y = '33.33%' } },
+    { { x = '0%',     y = '66.67%' }, { x = '100%',   y = '66.67%' } },
 }
+
 
 local canvas
 local letter_elements = {}
@@ -213,7 +209,7 @@ local function create_canvas(win_frame)
 
     -- Position rings
     if conf.ringVisible then
-        for _, v in ipairs(positions) do
+        for _, v in ipairs(Positions) do
             local idx = add_element({
                 type        = 'circle',
                 action      = 'stroke',
@@ -234,7 +230,7 @@ local function create_canvas(win_frame)
     end
 
     -- Position letters
-    for _, v in ipairs(positions) do
+    for _, v in ipairs(Positions) do
         local idx = add_element({
             type          = 'text',
             textAlignment = 'center',
@@ -429,7 +425,7 @@ local function create_jump_action(position)
 end
 
 -- Map each configured jump key to its corresponding action
-for _, position in ipairs(positions) do
+for _, position in ipairs(Positions) do
     jump_actions[string.lower(position.key)] = create_jump_action(position)
 end
 

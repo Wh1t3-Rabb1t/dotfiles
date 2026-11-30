@@ -213,7 +213,7 @@ local function create_canvas(win_frame)
 
     -- Position rings
     if conf.ringVisible then
-        for _, position in ipairs(positions) do
+        for _, v in ipairs(positions) do
             local idx = add_element({
                 type        = 'circle',
                 action      = 'stroke',
@@ -221,30 +221,30 @@ local function create_canvas(win_frame)
                 strokeWidth = conf.ringStroke,
                 strokeColor = conf.ringColor,
                 center = {
-                    x = string.format('%.2f%%', position.x * 100),
-                    y = string.format('%.2f%%', position.y * 100),
+                    x = string.format('%.2f%%', v.x * 100),
+                    y = string.format('%.2f%%', v.y * 100),
                 }
             })
 
             ring_elements[#ring_elements + 1] = idx
 
-            position_elements[position.key]      = position_elements[position.key] or {}
-            position_elements[position.key].ring = idx
+            position_elements[v.key]      = position_elements[v.key] or {}
+            position_elements[v.key].ring = idx
         end
     end
 
     -- Position letters
-    for _, position in ipairs(positions) do
+    for _, v in ipairs(positions) do
         local idx = add_element({
             type          = 'text',
             textAlignment = 'center',
-            text          = position.key,
+            text          = v.key,
             textSize      = conf.textSize,
             textFont      = conf.font,
             textColor     = { white = 1 },
             frame = {
-                x = position.x * win_frame.w - conf.textBoxSize / 2,
-                y = position.y * win_frame.h - conf.textBoxSize / 2 + conf.textOffsetY,
+                x = v.x * win_frame.w - conf.textBoxSize / 2,
+                y = v.y * win_frame.h - conf.textBoxSize / 2 + conf.textOffsetY,
                 w = conf.textBoxSize,
                 h = conf.textBoxSize,
             }
@@ -252,11 +252,11 @@ local function create_canvas(win_frame)
 
         letter_elements[#letter_elements + 1] = {
             index    = idx,
-            position = position,
+            position = v,
         }
 
-        position_elements[position.key]        = position_elements[position.key] or {}
-        position_elements[position.key].letter = idx
+        position_elements[v.key]        = position_elements[v.key] or {}
+        position_elements[v.key].letter = idx
     end
 
     return canvas
@@ -363,7 +363,6 @@ end
 --   subgrid_active
 --------------------------------------------------------------------------------
 local function show_subgrid(position)
-    -- Calculate the enclosing cell for a selected position
     local width   = grid_frame.w / 3
     local height  = grid_frame.h / 3
     local centerX = grid_frame.x + (position.x * grid_frame.w)
@@ -388,59 +387,19 @@ local function show_subgrid(position)
 end
 
 
--- Move the mouse to the selected position in the current grid.
+-- Create the action associated with a jump key.
 --
 -- Parameters:
 --   position (table):  Position associated with the key
---------------------------------------------------------------------------------
-local function move_mouse(position)
-    local frame = grid_frame
-
-    hs.mouse.absolutePosition({
-        x = frame.x + position.x * frame.w,
-        y = frame.y + position.y * frame.h,
-    })
-end
-
-
--- Select a position in the current grid.
---
--- Parameters:
---   position (table):  Selected position
 --
 -- Notes:
 --   First selection moves the mouse and displays a subgrid
 --   Second selection moves the mouse and hides the grid
 --
 -- Calls:
---   move_mouse()
 --   show_subgrid()
 --   hide_subgrid()
 --   animate_ring()
---------------------------------------------------------------------------------
-local function select_position(position)
-    local frame     = grid_frame
-    local text_size = grid_text_size
-
-    move_mouse(position)
-
-    if not subgrid_active then
-        show_subgrid(position)
-    else
-        hide_grid()
-    end
-
-    animate_ring(frame, position, text_size)
-end
-
-
--- Create the action associated with a jump key.
---
--- Parameters:
---   position (table):  Position associated with the key
---
--- Calls:
---   select_position()
 --
 -- Returns:
 --   (function):  Jump action
@@ -451,10 +410,23 @@ local function create_jump_action(position)
             return
         end
 
-        select_position(position)
+        local frame     = grid_frame
+        local text_size = grid_text_size
+
+        hs.mouse.absolutePosition({
+            x = frame.x + position.x * frame.w,
+            y = frame.y + position.y * frame.h,
+        })
+
+        if not subgrid_active then
+            show_subgrid(position)
+        else
+            hide_grid()
+        end
+
+        animate_ring(frame, position, text_size)
     end
 end
-
 
 -- Map each configured jump key to its corresponding action
 for _, position in ipairs(positions) do
@@ -474,7 +446,6 @@ end
 --
 -- Calls:
 --   stop_keytap()
---   hide_grid()
 --
 -- Returns:
 --   (boolean):  true to consume the keyboard event
@@ -485,18 +456,8 @@ local function handle_keydown(event)
         return true
     end
 
-    -- local keycode = event:getKeyCode()
-
-    -- -- Escape cancels the jump
-    -- if keycode == hs.keycodes.map.escape then
-    --     hide_grid()
-    --     return true
-    -- end
-
     -- Ignore key-repeat events
-    if event:getProperty(
-        hs.eventtap.event.properties.keyboardEventAutorepeat
-    ) ~= 0 then
+    if event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) ~= 0 then
         return true
     end
 
@@ -522,7 +483,10 @@ local function handle_keydown(event)
 end
 
 
--- Start keyboard interception.
+-- Start temporary eventtap.
+--
+-- Calls:
+--   handle_keydown()
 --------------------------------------------------------------------------------
 local function start_keytap()
     if not keytap then
@@ -605,9 +569,6 @@ end
 --
 -- Calls:
 --   hide_grid()
---
--- State changes:
---   state.grid.main_displayed
 --------------------------------------------------------------------------------
 function M.hide()
     return function(done)

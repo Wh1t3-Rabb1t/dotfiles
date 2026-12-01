@@ -31,15 +31,15 @@ M.grid = {
     lineVisible = false,
 
     -- Grid jump invocation key bindings
-    topLeft      = 'w',  -- Top left
-    topCenter    = 'e',  -- Top center
-    topRight     = 'r',  -- Top right
-    centerLeft   = 's',  -- Center left
-    center       = 'd',  -- Center
-    centerRight  = 'f',  -- Center right
-    bottomLeft   = 'x',  -- Bottom left
-    bottomCenter = 'c',  -- Bottom center
-    bottomRight  = 'v',  -- Bottom right
+    topLeft      = 'w',
+    topCenter    = 'e',
+    topRight     = 'r',
+    centerLeft   = 's',
+    center       = 'd',
+    centerRight  = 'f',
+    bottomLeft   = 'x',
+    bottomCenter = 'c',
+    bottomRight  = 'v',
 }
 
 return M

@@ -364,11 +364,11 @@ local function create_canvas(win_frame)
 
     -- Grid lines
     if conf.lineVisible then
-        for _, coordinates in ipairs(grid_lines) do
+        for _, v in ipairs(grid_lines) do
             add_element({
                 type        = 'segments',
                 action      = 'stroke',
-                coordinates = coordinates,
+                coordinates = v,
                 strokeWidth = conf.lineStroke,
                 strokeColor = conf.lineColor,
             })

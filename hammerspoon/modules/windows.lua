@@ -997,7 +997,7 @@ function M.init()
 
     for _, app in ipairs(state.apps.list) do
         for _, win in ipairs(state.apps[app:name()].wins) do
-            table.insert(window_data.wins, win)
+            window_data.wins[#window_data.wins + 1] = win
         end
     end
 

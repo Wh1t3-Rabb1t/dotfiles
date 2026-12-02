@@ -35,7 +35,7 @@ local function get_app_wins(app)
 
     for _, win in ipairs(app:allWindows()) do
         if win:isStandard() and win:isVisible() then
-            table.insert(app_wins, win)
+            app_wins[#app_wins+1] = win
         end
     end
 
@@ -68,7 +68,7 @@ function M.init()
         local app_wins = get_app_wins(app)
 
         if app_wins then
-            table.insert(apps.list, app)
+            apps.list[#apps.list+1] = app
 
             apps[app:name()] = {
                 idx     = 1,

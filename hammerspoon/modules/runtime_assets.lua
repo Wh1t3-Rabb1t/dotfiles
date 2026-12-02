@@ -108,11 +108,11 @@ local function queue_actions( ... )
     return function()
         for _, action in ipairs(actions) do
             if type(action) == 'function' then
-                table.insert(queue.items, action)
+                queue.items[#queue.items+1] = action
 
             elseif type(action) == 'table' then
                 for _, job in ipairs(action) do
-                    table.insert(queue.items, job)
+                    queue.items[#queue.items+1] = job
                 end
             end
         end
@@ -152,10 +152,10 @@ local function get_mods(event)
 
     local flags = event:getFlags()
 
-    if flags.cmd   then table.insert(mods, 'cmd') end
-    if flags.alt   then table.insert(mods, 'alt') end
-    if flags.ctrl  then table.insert(mods, 'ctrl') end
-    if flags.shift then table.insert(mods, 'shift') end
+    if flags.cmd   then mods[#mods+1] = 'cmd' end
+    if flags.alt   then mods[#mods+1] = 'alt' end
+    if flags.ctrl  then mods[#mods+1] = 'ctrl' end
+    if flags.shift then mods[#mods+1] = 'shift' end
 
     return mods
 end
@@ -178,7 +178,7 @@ local function add_shift(mods)
         end
     end
 
-    table.insert(result, 'shift')
+    result[#result+1] = 'shift'
 
     return result
 end
@@ -236,11 +236,11 @@ local function fmt_key_combinations(binding_tbl)
 
     for _, mod in ipairs(mods) do
         if mod ~= 'shift' or not consume_shift then
-            table.insert(parts, mod_names[mod] or mod)
+            parts[#parts+1] = mod_names[mod] or mod
         end
     end
 
-    table.insert(parts, key)
+    parts[#parts+1] = key
 
     return table.concat(parts, ' ')
 end

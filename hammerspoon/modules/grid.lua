@@ -24,18 +24,6 @@ local positions = {
     { key = conf.bottomRight,  x = 5 / 6, y = 5 / 6 },
 }
 
-local positions_by_key = {
-    [positions[1].key] = positions[1],
-    [positions[2].key] = positions[2],
-    [positions[3].key] = positions[3],
-    [positions[4].key] = positions[4],
-    [positions[5].key] = positions[5],
-    [positions[6].key] = positions[6],
-    [positions[7].key] = positions[7],
-    [positions[8].key] = positions[8],
-    [positions[9].key] = positions[9],
-}
-
 -- Grid
 local grid_frame
 local grid_text_size   = conf.textSize
@@ -51,7 +39,8 @@ local grid_lines = {
 
 -- Eventtap
 local keytap
-local jump_actions = {}
+local jump_actions      = {}
+local positions_by_key  = {}
 
 -- Ring animation
 local pulse_canvas
@@ -390,7 +379,7 @@ local function create_canvas(win_frame)
                 }
             })
 
-            ring_elements[#ring_elements + 1] = idx
+            ring_elements[#ring_elements+1] = idx
 
             position_elements[v.key]      = position_elements[v.key] or {}
             position_elements[v.key].ring = idx
@@ -414,7 +403,7 @@ local function create_canvas(win_frame)
             }
         })
 
-        letter_elements[#letter_elements + 1] = {
+        letter_elements[#letter_elements+1] = {
             index    = idx,
             position = v,
         }
@@ -560,11 +549,17 @@ end
 
 
 -- Init.
+--
+-- Calls:
+--   create_jump_action()
 --------------------------------------------------------------------------------
 function M.init()
     -- Map each configured jump key to its corresponding action
     for _, v in ipairs(positions) do
-        jump_actions[string.lower(v.key)] = create_jump_action(v)
+        local key = string.lower(v.key)
+
+        jump_actions[key]     = create_jump_action(v)
+        positions_by_key[key] = v
     end
 end
 

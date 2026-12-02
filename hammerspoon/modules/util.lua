@@ -171,14 +171,14 @@ function M.toggle_popups(target, ... )
 
             local popups = {}
 
-            table.insert(popups, cache.assets[target])
+            popups[#popups+1] = cache.assets[target]
 
             -- If toggling which key show app specific popup
             if target == 'wk' then
                 local app_name = win:application():name()
 
                 if cache.assets[app_name] then
-                    table.insert(popups, cache.assets[app_name])
+                    popups[#popups+1] = cache.assets[app_name]
                 end
             end
 

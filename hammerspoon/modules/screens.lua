@@ -4,7 +4,7 @@ local state = require('state')
 local util  = require('util')
 
 
--- Local state.
+-- Locals.
 --------------------------------------------------------------------------------
 local _watchers = {
     initialized = false,

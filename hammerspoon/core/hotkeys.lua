@@ -4,7 +4,7 @@ local wk    = require('wk')
 local qt    = require('quit_timer')
 local mouse = require('mouse')
 
-local keys = {
+local _keys = {
 
     {
         -- Hot reload hammerspoon
@@ -50,7 +50,7 @@ local keys = {
 -- Init
 --------------------------------------------------------------------------------
 function M.init()
-    for _, v in ipairs(keys) do
+    for _, v in ipairs(_keys) do
         local key_up = v.on_key_up or nil
 
         hs.hotkey.bind(v.mods, v.key, v.action, key_up)

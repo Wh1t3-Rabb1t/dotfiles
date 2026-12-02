@@ -1,13 +1,20 @@
 local M = {}
 
--- Sanitize screenshot name, leaving only alphanumeric chars
+-- Sanitize screenshot name, leaving only alphanumeric chars.
+--
+-- Returns:
+--   (string):  File path
 --------------------------------------------------------------------------------
 local function sanitize_name(path)
     return path:gsub("%s+", "-")
 end
 
 
--- Rename screenshot (move)
+-- Rename screenshot (move).
+--
+-- Parameters:
+--   file     (string):  Original file name
+--   new_file (string):  Sanitized file name
 --------------------------------------------------------------------------------
 local function rename_screenshot(file, new_file)
     if os.rename(file, new_file) then
@@ -21,6 +28,9 @@ end
 
 --------------------------------------------------------------------------------
 -- Move screenshots to target directory.
+--
+-- Parameters:
+--   files (table):  os directory
 --
 -- Calls:
 --   sanitize_name()

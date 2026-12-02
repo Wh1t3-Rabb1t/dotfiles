@@ -1,7 +1,7 @@
 local M = {}
 
 --------------------------------------------------------------------------------
--- Toggle wifi (on/off)
+-- Toggle wifi (on/off).
 --------------------------------------------------------------------------------
 function M.toggle_wifi()
     return function(done)
@@ -21,7 +21,9 @@ end
 
 
 --------------------------------------------------------------------------------
--- Turn wifi on/off on screen lock/unlock
+-- Turn wifi on/off on screen lock/unlock.
+--
+-- Parameters:  hs event
 --------------------------------------------------------------------------------
 function M.toggle_wifi_on_screenlock(event)
     if event == hs.caffeinate.watcher.screensDidLock then

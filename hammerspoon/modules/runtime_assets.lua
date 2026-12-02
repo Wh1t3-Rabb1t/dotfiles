@@ -9,19 +9,19 @@ local keymaps = require('runtime_keymaps')
 
 -- Local state.
 --------------------------------------------------------------------------------
-local queue = {
+local _queue = {
     running = false,
     items   = {},
 }
 
-local mod_names = {
+local _mod_names = {
     cmd   = 'cmd',
     ctrl  = 'ctrl',
     alt   = 'alt',
     shift = 'shift',
 }
 
-local base_chars = {
+local _base_chars = {
     ['`'] = '~',
     ['1'] = '!',
     ['2'] = '@',
@@ -45,7 +45,7 @@ local base_chars = {
     ['\\'] = '|',
 }
 
-local shifted_chars = {
+local _shifted_chars = {
     ['~'] = '`',
     ['!'] = '1',
     ['@'] = '2',
@@ -99,8 +99,8 @@ end
 --   (table):  Action(s) to be queued for execution at runtime
 --
 -- State changes:
---   queue.items
---   queue.running
+--   _queue.items
+--   _queue.running
 --------------------------------------------------------------------------------
 local function queue_actions( ... )
     local actions = { ... }
@@ -108,26 +108,26 @@ local function queue_actions( ... )
     return function()
         for _, action in ipairs(actions) do
             if type(action) == 'function' then
-                queue.items[#queue.items+1] = action
+                _queue.items[#_queue.items+1] = action
 
             elseif type(action) == 'table' then
                 for _, job in ipairs(action) do
-                    queue.items[#queue.items+1] = job
+                    _queue.items[#_queue.items+1] = job
                 end
             end
         end
 
-        if queue.running then
+        if _queue.running then
             return
         end
 
-        queue.running = true
+        _queue.running = true
 
         local function next_job()
-            local job = table.remove(queue.items, 1)
+            local job = table.remove(_queue.items, 1)
 
             if not job then
-                queue.running = false
+                _queue.running = false
                 return
             end
 
@@ -223,8 +223,8 @@ local function fmt_key_combinations(binding_tbl)
             if key:match('^[a-z]$') then
                 key           = key:upper()
                 consume_shift = true
-            elseif base_chars[key] then
-                key           = base_chars[key]
+            elseif _base_chars[key] then
+                key           = _base_chars[key]
                 consume_shift = true
             end
 
@@ -236,7 +236,7 @@ local function fmt_key_combinations(binding_tbl)
 
     for _, mod in ipairs(mods) do
         if mod ~= 'shift' or not consume_shift then
-            parts[#parts+1] = mod_names[mod] or mod
+            parts[#parts+1] = _mod_names[mod] or mod
         end
     end
 
@@ -399,8 +399,8 @@ local function fmt_lookup(binding_tbl)
                 if key:match('%u') then
                     key  = key:lower()
                     mods = add_shift(mods)
-                elseif shifted_chars[key] then
-                    key  = shifted_chars[key]
+                elseif _shifted_chars[key] then
+                    key  = _shifted_chars[key]
                     mods = add_shift(mods)
                 end
             end

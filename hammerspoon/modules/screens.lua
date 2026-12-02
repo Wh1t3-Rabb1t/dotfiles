@@ -6,12 +6,12 @@ local util  = require('util')
 
 -- Local state.
 --------------------------------------------------------------------------------
-local watchers = {
+local _watchers = {
     initialized = false,
     screen      = {},
 }
 
-local alert_fmt = {
+local _alert_fmt = {
     strokeWidth     = 5,
     textFont        = 'Optima-BoldItalic',
     textSize        = 24,
@@ -167,7 +167,7 @@ function M.brightness(direction)
         end
 
         hs.alert.show('Brightness: ' .. brightness,
-            alert_fmt,
+            _alert_fmt,
             screen,
             0.25
         )
@@ -188,7 +188,7 @@ function M.print_brightness()
             local brightness = state.screens[screen:id()].brightness or 100
 
             hs.alert.show('Brightness: ' .. brightness,
-                alert_fmt,
+                _alert_fmt,
                 screen,
                 0.5
             )
@@ -208,7 +208,7 @@ end
 --   create_watcher()
 --
 -- State changes:
---   watchers.initialized
+--   _watchers.initialized
 --------------------------------------------------------------------------------
 function M.init()
     for _, screen in ipairs(hs.screen.allScreens()) do
@@ -223,11 +223,11 @@ function M.init()
         end
     end
 
-    if not watchers.initialized then
-        watchers.screen = create_watcher()
-        watchers.screen:start()
+    if not _watchers.initialized then
+        _watchers.screen = create_watcher()
+        _watchers.screen:start()
 
-        watchers.initialized = true
+        _watchers.initialized = true
     end
 end
 

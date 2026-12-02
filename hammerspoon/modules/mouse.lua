@@ -5,15 +5,15 @@ local state = require('state')
 local cache = require('cache')
 
 
--- Local state.
+-- Locals.
 --------------------------------------------------------------------------------
-local mouse_circle
-local movement_timer
-local animation_timer
+local _mouse_circle
+local _movement_timer
+local _animation_timer
 
-local is_pressed = false
+local _is_pressed = false
 
-local scroll_state = {
+local _scroll_state = {
     direction   = false,
     delta       = 1,
     last_scroll = 0,
@@ -93,14 +93,14 @@ end
 --   point (table):  Mouse position containing x and y coordinates
 --
 -- State changes:
---   mouse_circle
+--   _mouse_circle
 --------------------------------------------------------------------------------
 local function move_circle(point)
-    if not mouse_circle then
+    if not _mouse_circle then
         return
     end
 
-    mouse_circle:frame({
+    _mouse_circle:frame({
         x = point.x - HALF_SIZE,
         y = point.y - HALF_SIZE,
         w = CANVAS_SIZE,
@@ -119,34 +119,34 @@ end
 --   The indicator is positioned at the current mouse location.
 --
 -- State changes:
---   is_pressed
---   animation_timer
---   mouse_circle
+--   _is_pressed
+--   _animation_timer
+--   _mouse_circle
 --------------------------------------------------------------------------------
 function M.press()
     -- Cancel an animation left over from the previous click
-    if animation_timer then
-        animation_timer:stop()
-        animation_timer = nil
+    if _animation_timer then
+        _animation_timer:stop()
+        _animation_timer = nil
     end
 
-    is_pressed = true
+    _is_pressed = true
 
     local mouse = hs.mouse.absolutePosition()
 
-    if not mouse_circle then
+    if not _mouse_circle then
         -- Create the canvas once; reuse it for subsequent clicks
-        mouse_circle = hs.canvas.new({
+        _mouse_circle = hs.canvas.new({
             x = mouse.x - HALF_SIZE,
             y = mouse.y - HALF_SIZE,
             w = CANVAS_SIZE,
             h = CANVAS_SIZE,
         })
 
-        mouse_circle:clickActivating(false)
-        mouse_circle:level('floating')
+        _mouse_circle:clickActivating(false)
+        _mouse_circle:level('floating')
 
-        mouse_circle[1] = {
+        _mouse_circle[1] = {
             type        = 'circle',
             action      = 'stroke',
             center      = { x = '50%', y = '50%' },
@@ -156,7 +156,7 @@ function M.press()
         }
     else
         -- Move the existing canvas to the new click position
-        mouse_circle:frame({
+        _mouse_circle:frame({
             x = mouse.x - HALF_SIZE,
             y = mouse.y - HALF_SIZE,
             w = CANVAS_SIZE,
@@ -164,12 +164,12 @@ function M.press()
         })
 
         -- Reset the previous animation's final state
-        mouse_circle[1].radius            = START_RADIUS
-        mouse_circle[1].strokeColor.alpha = 1
+        _mouse_circle[1].radius            = START_RADIUS
+        _mouse_circle[1].strokeColor.alpha = 1
     end
 
-    mouse_circle:show()
-    mouse_circle:bringToFront()
+    _mouse_circle:show()
+    _mouse_circle:bringToFront()
 end
 
 
@@ -183,7 +183,7 @@ end
 --   move_circle()
 --------------------------------------------------------------------------------
 function M.drag(point)
-    if not is_pressed or not mouse_circle or not mouse_circle:isVisible() then
+    if not _is_pressed or not _mouse_circle or not _mouse_circle:isVisible() then
         return
     end
 
@@ -206,12 +206,12 @@ end
 --   move_circle()
 --
 -- State changes:
---   is_pressed
---   animation_timer
---   mouse_circle
+--   _is_pressed
+--   _animation_timer
+--   _mouse_circle
 --------------------------------------------------------------------------------
 function M.release(point)
-    if not is_pressed then
+    if not _is_pressed then
         return
     end
 
@@ -219,9 +219,9 @@ function M.release(point)
         move_circle(point)
     end
 
-    is_pressed = false
+    _is_pressed = false
 
-    if not mouse_circle then
+    if not _mouse_circle then
         return
     end
 
@@ -230,7 +230,7 @@ function M.release(point)
 
     timer = hs.timer.doEvery(FRAME_INTERVAL, function()
         -- A newer press may have cancelled this timer
-        if animation_timer ~= timer then
+        if _animation_timer ~= timer then
             timer:stop()
             return
         end
@@ -239,19 +239,19 @@ function M.release(point)
         local progress = math.min(elapsed / DURATION, 1)
 
         -- Expand the circle while linearly fading its stroke
-        mouse_circle[1].radius =
+        _mouse_circle[1].radius =
             START_RADIUS + (END_RADIUS - START_RADIUS) * progress
 
-        mouse_circle[1].strokeColor.alpha = 1 - progress
+        _mouse_circle[1].strokeColor.alpha = 1 - progress
 
         if progress >= 1 then
             timer:stop()
-            animation_timer = nil
-            mouse_circle:hide()
+            _animation_timer = nil
+            _mouse_circle:hide()
         end
     end)
 
-    animation_timer = timer
+    _animation_timer = timer
 end
 
 
@@ -270,9 +270,9 @@ end
 --   util.toggle_tap()
 --
 -- State changes:
---   scroll_state.direction
---   scroll_state.delta
---   scroll_state.last_scroll
+--   _scroll_state.direction
+--   _scroll_state.delta
+--   _scroll_state.last_scroll
 --------------------------------------------------------------------------------
 function M.scroll(direction)
     assert(
@@ -286,23 +286,23 @@ function M.scroll(direction)
         local now = hs.timer.secondsSinceEpoch()
 
         -- Reset acceleration after inactivity or direction change
-        if scroll_state.direction ~= direction
-            or now - scroll_state.last_scroll > SCROLL_RESET_DELAY
+        if _scroll_state.direction ~= direction
+            or now - _scroll_state.last_scroll > SCROLL_RESET_DELAY
         then
-            scroll_state.delta = 1
+            _scroll_state.delta = 1
         else
-            scroll_state.delta = math.min(
-                scroll_state.delta + SCROLL_ACCELERATION,
+            _scroll_state.delta = math.min(
+                _scroll_state.delta + SCROLL_ACCELERATION,
                 SCROLL_MAX_SPEED
             )
         end
 
-        scroll_state.direction   = direction
-        scroll_state.last_scroll = now
+        _scroll_state.direction   = direction
+        _scroll_state.last_scroll = now
 
         local delta = direction == 'up'
-            and scroll_state.delta
-            or - scroll_state.delta
+            and _scroll_state.delta
+            or - _scroll_state.delta
 
         hs.eventtap.scrollWheel({0, delta}, {}, 'line')
 
@@ -344,7 +344,7 @@ function M.move(direction)
             done()
         end
 
-        if movement_timer and movement_timer:running() then
+        if _movement_timer and _movement_timer:running() then
             return
             done()
         end
@@ -352,11 +352,11 @@ function M.move(direction)
         -- Move immediately rather than waiting for the first timer tick
         move_mouse()
 
-        if not movement_timer then
-            movement_timer = hs.timer.new(MOVE_INTERVAL, move_mouse)
+        if not _movement_timer then
+            _movement_timer = hs.timer.new(MOVE_INTERVAL, move_mouse)
         end
 
-        movement_timer:start()
+        _movement_timer:start()
 
         done()
     end
@@ -371,14 +371,14 @@ end
 -- Stop the movement timer.
 --
 -- State changes:
---   movement_timer
+--   _movement_timer
 --------------------------------------------------------------------------------
 function M.stop_movement_timer()
     return function(done)
         done = done or function() end
 
-        if movement_timer and movement_timer:running() then
-            movement_timer:stop()
+        if _movement_timer and _movement_timer:running() then
+            _movement_timer:stop()
         end
 
         done()

@@ -22,6 +22,9 @@ end
 
 -- Get all open windows of each running app.
 --
+-- Parameters:
+--   app (table):  hs.application
+--
 -- Returns:
 --   app_wins (table):  Array containing all open windows
 --   false    (bool):   No windows are open

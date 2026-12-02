@@ -13,20 +13,20 @@ local ring_elements     = {}
 local position_elements = {}
 
 local positions = {
-    { key = conf.topLeft,      x = 1 / 6, y = 1 / 6 },
-    { key = conf.topCenter,    x = 1 / 2, y = 1 / 6 },
-    { key = conf.topRight,     x = 5 / 6, y = 1 / 6 },
-    { key = conf.centerLeft,   x = 1 / 6, y = 1 / 2 },
-    { key = conf.center,       x = 1 / 2, y = 1 / 2 },
-    { key = conf.centerRight,  x = 5 / 6, y = 1 / 2 },
-    { key = conf.bottomLeft,   x = 1 / 6, y = 5 / 6 },
-    { key = conf.bottomCenter, x = 1 / 2, y = 5 / 6 },
-    { key = conf.bottomRight,  x = 5 / 6, y = 5 / 6 },
+    { key = conf.letters.top_left,      x = 1 / 6, y = 1 / 6 },
+    { key = conf.letters.top_center,    x = 1 / 2, y = 1 / 6 },
+    { key = conf.letters.top_right,     x = 5 / 6, y = 1 / 6 },
+    { key = conf.letters.center_left,   x = 1 / 6, y = 1 / 2 },
+    { key = conf.letters.center,        x = 1 / 2, y = 1 / 2 },
+    { key = conf.letters.center_right,  x = 5 / 6, y = 1 / 2 },
+    { key = conf.letters.bottom_left,   x = 1 / 6, y = 5 / 6 },
+    { key = conf.letters.bottom_center, x = 1 / 2, y = 5 / 6 },
+    { key = conf.letters.bottom_right,  x = 5 / 6, y = 5 / 6 },
 }
 
 -- Grid
 local grid_frame
-local grid_text_size   = conf.textSize
+local grid_text_size   = conf.text.font_size
 local main_grid_active = false
 local sub_grid_active  = false
 
@@ -39,8 +39,8 @@ local grid_lines = {
 
 -- Eventtap
 local keytap
-local jump_actions      = {}
-local positions_by_key  = {}
+local jump_actions     = {}
+local positions_by_key = {}
 
 -- Ring animation
 local pulse_canvas
@@ -88,17 +88,17 @@ end
 --   pulse_timer
 --------------------------------------------------------------------------------
 local function animate_ring(frame, position, text_size)
-    if not conf.ringVisible then
+    if not conf.rings.visible then
         return
     end
 
     clear_pulse()
 
-    local scale        = text_size / conf.textSize
-    local start_radius = conf.ringRadius * scale
+    local scale        = text_size / conf.text.font_size
+    local start_radius = conf.rings.radius * scale
     local end_radius   = start_radius * PULSE_SCALE
 
-    local padding  = conf.ringStroke + 2
+    local padding  = conf.rings.stroke + 2
     local diameter = 2 * (end_radius + padding)
     local center   = diameter / 2
 
@@ -123,8 +123,8 @@ local function animate_ring(frame, position, text_size)
         action      = 'stroke',
         center      = { x = center, y = center },
         radius      = start_radius,
-        strokeWidth = conf.ringStroke,
-        strokeColor = conf.ringColor,
+        strokeWidth = conf.rings.stroke,
+        strokeColor = conf.rings.color,
     }
 
     pulse:level(canvas:level())
@@ -164,7 +164,7 @@ end
 --   main_grid_active
 --------------------------------------------------------------------------------
 local function render_grid()
-    local position = positions_by_key[string.lower(conf.center)]
+    local position = positions_by_key[string.lower(conf.letters.center)]
     local visible  = not sub_grid_active
     local elements = position_elements[position.key]
 
@@ -185,22 +185,22 @@ local function render_grid()
     -- Update letter geometry and corresponding ring radius
     canvas:frame(grid_frame)
 
-    local scale         = grid_text_size / conf.textSize
-    local text_box_size = conf.textBoxSize * scale
+    local scale         = grid_text_size / conf.text.font_size
+    local text_box_size = conf.text.box_size * scale
 
     for _, v in ipairs(letter_elements) do
         canvas[v.index].textSize = grid_text_size
 
         canvas[v.index].frame = {
             x = v.position.x * grid_frame.w - text_box_size / 2,
-            y = v.position.y * grid_frame.h - text_box_size / 2 + conf.textOffsetY * scale,
+            y = v.position.y * grid_frame.h - text_box_size / 2 + conf.text.offset_y * scale,
             w = text_box_size,
             h = text_box_size,
         }
     end
 
     for _, v in ipairs(ring_elements) do
-        canvas[v].radius = conf.ringRadius * scale
+        canvas[v].radius = conf.rings.radius * scale
     end
 
     canvas:show(0)
@@ -229,7 +229,7 @@ local function hide_grid()
 
     main_grid_active = false
     grid_frame       = nil
-    grid_text_size   = conf.textSize
+    grid_text_size   = conf.text.font_size
     sub_grid_active  = false
 end
 
@@ -262,7 +262,7 @@ local function show_subgrid(position)
 
     grid_text_size = math.max(
         grid_text_size / 3,
-        conf.minTextSize
+        conf.text.min_font_size
     )
 
     sub_grid_active = true
@@ -358,14 +358,14 @@ local function create_canvas(win_frame)
             type          = 'text',
             textAlignment = 'center',
             text          = v.key,
-            textSize      = conf.textSize,
-            textFont      = conf.font,
+            textSize      = conf.text.font_size,
+            textFont      = conf.text.font,
             textColor     = { white = 1 },
             frame = {
-                x = v.x * win_frame.w - conf.textBoxSize / 2,
-                y = v.y * win_frame.h - conf.textBoxSize / 2 + conf.textOffsetY,
-                w = conf.textBoxSize,
-                h = conf.textBoxSize,
+                x = v.x * win_frame.w - conf.text.box_size / 2,
+                y = v.y * win_frame.h - conf.text.box_size / 2 + conf.text.offset_y,
+                w = conf.text.box_size,
+                h = conf.text.box_size,
             }
         })
 
@@ -378,13 +378,13 @@ local function create_canvas(win_frame)
         position_elements[v.key].letter = letter_idx
 
         -- Rings
-        if conf.ringVisible then
+        if conf.rings.visible then
             local ring_idx = add_element({
                 type        = 'circle',
                 action      = 'stroke',
-                radius      = conf.ringRadius,
-                strokeWidth = conf.ringStroke,
-                strokeColor = conf.ringColor,
+                radius      = conf.rings.radius,
+                strokeWidth = conf.rings.stroke,
+                strokeColor = conf.rings.color,
                 center = {
                     x = string.format('%.2f%%', v.x * 100),
                     y = string.format('%.2f%%', v.y * 100),
@@ -398,14 +398,14 @@ local function create_canvas(win_frame)
     end
 
     -- Grid lines
-    if conf.lineVisible then
+    if conf.lines.visible then
         for _, v in ipairs(grid_lines) do
             add_element({
                 type        = 'segments',
                 action      = 'stroke',
                 coordinates = v,
-                strokeWidth = conf.lineStroke,
-                strokeColor = conf.lineColor,
+                strokeWidth = conf.lines.stroke,
+                strokeColor = conf.lines.color,
             })
         end
     end
@@ -503,14 +503,14 @@ function M.show(jump_key)
 
             if not main_grid_active or not grid_frame then
                 grid_frame      = window_frame
-                grid_text_size  = conf.textSize
+                grid_text_size  = conf.text.font_size
                 sub_grid_active = false
             end
 
             show_subgrid(position)
         else
             grid_frame      = window_frame
-            grid_text_size  = conf.textSize
+            grid_text_size  = conf.text.font_size
             sub_grid_active = false
 
             render_grid()

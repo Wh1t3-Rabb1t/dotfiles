@@ -1,7 +1,6 @@
 local M = {}
 
 local state = require('state')
-local conf  = require('config')
 local util  = require('util')
 
 
@@ -10,6 +9,14 @@ local util  = require('util')
 local watchers = {
     initialized = false,
     screen      = {},
+}
+
+local alert_fmt = {
+    strokeWidth     = 5,
+    textFont        = 'Optima-BoldItalic',
+    textSize        = 24,
+    atScreenEdge    = 1,  -- (1) Align to the top
+    fadeOutDuration = 1,
 }
 
 
@@ -45,6 +52,9 @@ end
 
 -- Create overlay.
 --
+-- Parameters:
+--   screen (table):  hs.screen:id()
+--
 -- Returns:
 --   overlay (table):  An overlay to be used as a shader for the screen
 --------------------------------------------------------------------------------
@@ -71,6 +81,9 @@ end
 
 -- Calculate the available screen (total screen frame minus the dock).
 --
+-- Parameters:
+--   screen (table):  hs.screen:id()
+--
 -- Returns:
 --   (table):  Frame data for the screen
 --------------------------------------------------------------------------------
@@ -88,6 +101,9 @@ end
 
 
 -- Get data for all connected screens.
+--
+-- Parameters:
+--   screen (table):  hs.screen:id()
 --
 -- Calls:
 --   get_usable_frame()
@@ -151,7 +167,7 @@ function M.brightness(direction)
         end
 
         hs.alert.show('Brightness: ' .. brightness,
-            conf.alert_fmt,
+            alert_fmt,
             screen,
             0.25
         )
@@ -172,7 +188,7 @@ function M.print_brightness()
             local brightness = state.screens[screen:id()].brightness or 100
 
             hs.alert.show('Brightness: ' .. brightness,
-                conf.alert_fmt,
+                alert_fmt,
                 screen,
                 0.5
             )

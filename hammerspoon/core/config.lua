@@ -8,38 +8,34 @@ M.disallowed_apps = {
     ['Hammerspoon'] = true,
 }
 
-M.alert_fmt = {
-    strokeWidth     = 5,
-    textFont        = 'Optima-BoldItalic',
-    textSize        = 24,
-    atScreenEdge    = 1,  -- (1) Align to the top
-    fadeOutDuration = 1,
-}
-
 M.grid = {
-    textSize    = 30,
-    minTextSize = 12,
-    textBoxSize = 60,
-    textOffsetY = 8,
-    font        = 'Courier',
-    ringRadius  = 24,
-    ringStroke  = 2,
-    ringColor   = { red = 1, green = 0, blue = 0, alpha = 1 },
-    lineStroke  = 2,
-    lineColor   = { white = 1, alpha = 0.5 },
-    ringVisible = true,
-    lineVisible = false,
+    text = {
+        font          = 'Courier',
+        font_size     = 30,
+        min_font_size = 14,
+        box_size      = 60,
+        offset_y      = 8,
+    },
+
+    lines = {
+        stroke  = 2,
+        color   = { white = 1, alpha = 0.5 },
+        visible = false,
+    },
+
+    rings = {
+        radius  = 24,
+        stroke  = 2,
+        color   = { red = 1, green = 0, blue = 0, alpha = 1 },
+        visible = true,
+    },
 
     -- Grid jump invocation key bindings
-    topLeft      = 'w',
-    topCenter    = 'e',
-    topRight     = 'r',
-    centerLeft   = 's',
-    center       = 'd',
-    centerRight  = 'f',
-    bottomLeft   = 'x',
-    bottomCenter = 'c',
-    bottomRight  = 'v',
+    letters = {
+        top_left    = 'w', top_center    = 'e', top_right    = 'r',
+        center_left = 's', center        = 'd', center_right = 'f',
+        bottom_left = 'x', bottom_center = 'c', bottom_right = 'v',
+    }
 }
 
 return M

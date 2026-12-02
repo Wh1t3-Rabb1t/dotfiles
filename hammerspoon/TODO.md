@@ -4,6 +4,8 @@
 
 ## IMMEDIATE TASKS:
 
+- Bug: Setting ringVisible to false disables ring animation on jump.
+
 - Establish which modules have init() fns that need to be called on mouse or
   wk init. i.e. 'mouse' requires 'grid' so grid.init() must be called inside
   mouse.lauch().

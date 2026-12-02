@@ -351,44 +351,10 @@ end
 local function create_canvas(win_frame)
     canvas = hs.canvas.new(win_frame)
 
-    -- Grid lines
-    if conf.lineVisible then
-        for _, v in ipairs(grid_lines) do
-            add_element({
-                type        = 'segments',
-                action      = 'stroke',
-                coordinates = v,
-                strokeWidth = conf.lineStroke,
-                strokeColor = conf.lineColor,
-            })
-        end
-    end
-
-    -- Position rings
-    if conf.ringVisible then
-        for _, v in ipairs(positions) do
-            local idx = add_element({
-                type        = 'circle',
-                action      = 'stroke',
-                radius      = conf.ringRadius,
-                strokeWidth = conf.ringStroke,
-                strokeColor = conf.ringColor,
-                center = {
-                    x = string.format('%.2f%%', v.x * 100),
-                    y = string.format('%.2f%%', v.y * 100),
-                }
-            })
-
-            ring_elements[#ring_elements+1] = idx
-
-            position_elements[v.key]      = position_elements[v.key] or {}
-            position_elements[v.key].ring = idx
-        end
-    end
-
-    -- Position letters
+    -- Positional letters/rings
     for _, v in ipairs(positions) do
-        local idx = add_element({
+        -- Letters
+        local letter_idx = add_element({
             type          = 'text',
             textAlignment = 'center',
             text          = v.key,
@@ -404,12 +370,44 @@ local function create_canvas(win_frame)
         })
 
         letter_elements[#letter_elements+1] = {
-            index    = idx,
+            index    = letter_idx,
             position = v,
         }
 
         position_elements[v.key]        = position_elements[v.key] or {}
-        position_elements[v.key].letter = idx
+        position_elements[v.key].letter = letter_idx
+
+        -- Rings
+        if conf.ringVisible then
+            local ring_idx = add_element({
+                type        = 'circle',
+                action      = 'stroke',
+                radius      = conf.ringRadius,
+                strokeWidth = conf.ringStroke,
+                strokeColor = conf.ringColor,
+                center = {
+                    x = string.format('%.2f%%', v.x * 100),
+                    y = string.format('%.2f%%', v.y * 100),
+                }
+            })
+
+            ring_elements[#ring_elements+1] = ring_idx
+
+            position_elements[v.key].ring = ring_idx
+        end
+    end
+
+    -- Grid lines
+    if conf.lineVisible then
+        for _, v in ipairs(grid_lines) do
+            add_element({
+                type        = 'segments',
+                action      = 'stroke',
+                coordinates = v,
+                strokeWidth = conf.lineStroke,
+                strokeColor = conf.lineColor,
+            })
+        end
     end
 
     return canvas

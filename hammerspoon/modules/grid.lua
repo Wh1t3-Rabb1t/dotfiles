@@ -4,15 +4,15 @@ local state = require('state')
 local conf  = require('config').grid
 
 
--- Local state.
+-- Locals.
 --------------------------------------------------------------------------------
 -- Canvas
-local canvas
-local letter_elements   = {}
-local ring_elements     = {}
-local position_elements = {}
+local _canvas
+local _letter_elements   = {}
+local _ring_elements     = {}
+local _position_elements = {}
 
-local positions = {
+local _positions = {
     { key = conf.letters.top_left,      x = 1 / 6, y = 1 / 6 },
     { key = conf.letters.top_center,    x = 1 / 2, y = 1 / 6 },
     { key = conf.letters.top_right,     x = 5 / 6, y = 1 / 6 },
@@ -25,12 +25,12 @@ local positions = {
 }
 
 -- Grid
-local grid_frame
-local grid_text_size   = conf.text.font_size
-local main_grid_active = false
-local sub_grid_active  = false
+local _grid_frame
+local _grid_text_size   = conf.text.font_size
+local _main_grid_active = false
+local _sub_grid_active  = false
 
-local grid_lines = {
+local _grid_lines = {
     { { x = '33.33%', y = '0%'     }, { x = '33.33%', y = '100%'   } },
     { { x = '66.67%', y = '0%'     }, { x = '66.67%', y = '100%'   } },
     { { x = '0%',     y = '33.33%' }, { x = '100%',   y = '33.33%' } },
@@ -38,13 +38,13 @@ local grid_lines = {
 }
 
 -- Eventtap
-local keytap
-local jump_actions     = {}
-local positions_by_key = {}
+local _keytap
+local _jump_actions     = {}
+local _positions_by_key = {}
 
 -- Ring animation
-local pulse_canvas
-local pulse_timer
+local _pulse_canvas
+local _pulse_timer
 
 
 -- Constants.
@@ -57,18 +57,18 @@ local PULSE_SCALE    = 2.5
 -- Stop and destroy the current ring animation.
 --
 -- State changes:
---   pulse_canvas
---   pulse_timer
+--   _pulse_canvas
+--   _pulse_timer
 --------------------------------------------------------------------------------
 local function clear_pulse()
-    if pulse_timer then
-        pulse_timer:stop()
-        pulse_timer = nil
+    if _pulse_timer then
+        _pulse_timer:stop()
+        _pulse_timer = nil
     end
 
-    if pulse_canvas then
-        pulse_canvas:delete()
-        pulse_canvas = nil
+    if _pulse_canvas then
+        _pulse_canvas:delete()
+        _pulse_canvas = nil
     end
 end
 
@@ -84,8 +84,8 @@ end
 --   clear_pulse()
 --
 -- State changes:
---   pulse_canvas
---   pulse_timer
+--   _pulse_canvas
+--   _pulse_timer
 --------------------------------------------------------------------------------
 local function animate_ring(frame, position, text_size)
     if not conf.rings.jump_animation then
@@ -116,7 +116,7 @@ local function animate_ring(frame, position, text_size)
         return
     end
 
-    pulse_canvas = pulse
+    _pulse_canvas = pulse
 
     pulse[1] = {
         type        = 'circle',
@@ -127,14 +127,14 @@ local function animate_ring(frame, position, text_size)
         strokeColor = conf.rings.color,
     }
 
-    pulse:level(canvas:level())
+    pulse:level(_canvas:level())
     pulse:show(0)
-    pulse:orderAbove(canvas)
+    pulse:orderAbove(_canvas)
 
     local start_time = hs.timer.secondsSinceEpoch()
 
-    pulse_timer = hs.timer.doEvery(PULSE_INTERVAL, function()
-        if pulse_canvas ~= pulse then
+    _pulse_timer = hs.timer.doEvery(PULSE_INTERVAL, function()
+        if _pulse_canvas ~= pulse then
             return
         end
 
@@ -161,12 +161,12 @@ end
 -- Render the grid using the current frame and text size.
 --
 -- State changes:
---   main_grid_active
+--   _main_grid_active
 --------------------------------------------------------------------------------
 local function render_grid()
-    local position = positions_by_key[string.lower(conf.letters.center)]
-    local visible  = not sub_grid_active
-    local elements = position_elements[position.key]
+    local position = _positions_by_key[string.lower(conf.letters.center)]
+    local visible  = not _sub_grid_active
+    local elements = _position_elements[position.key]
 
     if not elements then
         return
@@ -176,61 +176,61 @@ local function render_grid()
 
     -- Set the visibility of a position's ring and letter
     if elements.ring then
-        canvas[elements.ring].action = visible and 'stroke' or action
+        _canvas[elements.ring].action = visible and 'stroke' or action
     end
     if elements.letter then
-        canvas[elements.letter].action = visible and 'strokeAndFill' or action
+        _canvas[elements.letter].action = visible and 'strokeAndFill' or action
     end
 
     -- Update letter geometry and corresponding ring radius
-    canvas:frame(grid_frame)
+    _canvas:frame(_grid_frame)
 
-    local scale         = grid_text_size / conf.text.font_size
+    local scale         = _grid_text_size / conf.text.font_size
     local text_box_size = conf.text.box_size * scale
 
-    for _, v in ipairs(letter_elements) do
-        canvas[v.index].textSize = grid_text_size
+    for _, v in ipairs(_letter_elements) do
+        _canvas[v.index].textSize = _grid_text_size
 
-        canvas[v.index].frame = {
-            x = v.position.x * grid_frame.w - text_box_size / 2,
-            y = v.position.y * grid_frame.h - text_box_size / 2 + conf.text.offset_y * scale,
+        _canvas[v.index].frame = {
+            x = v.position.x * _grid_frame.w - text_box_size / 2,
+            y = v.position.y * _grid_frame.h - text_box_size / 2 + conf.text.offset_y * scale,
             w = text_box_size,
             h = text_box_size,
         }
     end
 
-    for _, v in ipairs(ring_elements) do
-        canvas[v].radius = conf.rings.radius * scale
+    for _, v in ipairs(_ring_elements) do
+        _canvas[v].radius = conf.rings.radius * scale
     end
 
-    canvas:show(0)
+    _canvas:show(0)
 
-    main_grid_active = true
+    _main_grid_active = true
 end
 
 
 -- Hide the grid and reset its local state.
 --
 -- State changes:
---   keytap
---   grid_frame
---   grid_text_size
---   main_grid_active
---   sub_grid_active
+--   _keytap
+--   _grid_frame
+--   _grid_text_size
+--   _main_grid_active
+--   _sub_grid_active
 --------------------------------------------------------------------------------
 local function hide_grid()
-    if keytap and keytap:isEnabled() then
-        keytap:stop()
+    if _keytap and _keytap:isEnabled() then
+        _keytap:stop()
     end
 
-    if canvas then
-        canvas:hide(0)
+    if _canvas then
+        _canvas:hide(0)
     end
 
-    main_grid_active = false
-    grid_frame       = nil
-    grid_text_size   = conf.text.font_size
-    sub_grid_active  = false
+    _main_grid_active = false
+    _grid_frame       = nil
+    _grid_text_size   = conf.text.font_size
+    _sub_grid_active  = false
 end
 
 
@@ -243,29 +243,29 @@ end
 --   render_grid()
 --
 -- State changes:
---   grid_frame
---   grid_text_size
---   sub_grid_active
+--   _grid_frame
+--   _grid_text_size
+--   _sub_grid_active
 --------------------------------------------------------------------------------
 local function show_subgrid(position)
-    local width   = grid_frame.w / 3
-    local height  = grid_frame.h / 3
-    local centerX = grid_frame.x + (position.x * grid_frame.w)
-    local centerY = grid_frame.y + (position.y * grid_frame.h)
+    local width   = _grid_frame.w / 3
+    local height  = _grid_frame.h / 3
+    local centerX = _grid_frame.x + (position.x * _grid_frame.w)
+    local centerY = _grid_frame.y + (position.y * _grid_frame.h)
 
-    grid_frame = {
+    _grid_frame = {
         x = centerX - width / 2,
         y = centerY - height / 2,
         w = width,
         h = height,
     }
 
-    grid_text_size = math.max(
-        grid_text_size / 3,
+    _grid_text_size = math.max(
+        _grid_text_size / 3,
         conf.text.min_font_size
     )
 
-    sub_grid_active = true
+    _sub_grid_active = true
 
     render_grid()
 end
@@ -282,15 +282,15 @@ end
 --   Any other key:  Consumed without further processing
 --
 -- State changes:
---   keytap
+--   _keytap
 --
 -- Returns:
 --   (boolean):  true to consume the keyboard event
 --------------------------------------------------------------------------------
 local function handle_keydown(event)
-    if not main_grid_active then
-        if keytap and keytap:isEnabled() then
-            keytap:stop()
+    if not _main_grid_active then
+        if _keytap and _keytap:isEnabled() then
+            _keytap:stop()
         end
 
         return true
@@ -311,7 +311,7 @@ local function handle_keydown(event)
     local key = event:getCharacters(true)
 
     if key then
-        local action = jump_actions[string.lower(key)]
+        local action = _jump_actions[string.lower(key)]
 
         if action then
             action()
@@ -323,18 +323,18 @@ local function handle_keydown(event)
 end
 
 
--- Add an element to the canvas table.
+-- Add an element to the _canvas table.
 --
 -- Parameters:
 --   element (table):  hs.canvas compatible config table
 --
 -- Returns:
---   idx (number):  Index of the canvas element
+--   idx (number):  Index of the _canvas element
 --------------------------------------------------------------------------------
 local function add_element(element)
-    local idx = canvas:elementCount() + 1
+    local idx = _canvas:elementCount() + 1
 
-    canvas[idx] = element
+    _canvas[idx] = element
 
     return idx
 end
@@ -346,13 +346,13 @@ end
 --   win_frame (table):  hs.window:frame() object
 --
 -- Returns:
---   canvas (table):  hs.canvas object
+--   _canvas (table):  hs.canvas object
 --------------------------------------------------------------------------------
 local function create_canvas(win_frame)
-    canvas = hs.canvas.new(win_frame)
+    _canvas = hs.canvas.new(win_frame)
 
     -- Positional letters/rings
-    for _, v in ipairs(positions) do
+    for _, v in ipairs(_positions) do
         -- Letters
         local letter_idx = add_element({
             type          = 'text',
@@ -369,13 +369,13 @@ local function create_canvas(win_frame)
             }
         })
 
-        letter_elements[#letter_elements+1] = {
+        _letter_elements[#_letter_elements+1] = {
             index    = letter_idx,
             position = v,
         }
 
-        position_elements[v.key]        = position_elements[v.key] or {}
-        position_elements[v.key].letter = letter_idx
+        _position_elements[v.key]        = _position_elements[v.key] or {}
+        _position_elements[v.key].letter = letter_idx
 
         -- Rings
         if conf.rings.visible then
@@ -391,15 +391,15 @@ local function create_canvas(win_frame)
                 }
             })
 
-            ring_elements[#ring_elements+1] = ring_idx
+            _ring_elements[#_ring_elements+1] = ring_idx
 
-            position_elements[v.key].ring = ring_idx
+            _position_elements[v.key].ring = ring_idx
         end
     end
 
     -- Grid lines
     if conf.lines.visible then
-        for _, v in ipairs(grid_lines) do
+        for _, v in ipairs(_grid_lines) do
             add_element({
                 type        = 'segments',
                 action      = 'stroke',
@@ -410,7 +410,7 @@ local function create_canvas(win_frame)
         end
     end
 
-    return canvas
+    return _canvas
 end
 
 
@@ -433,19 +433,19 @@ end
 --------------------------------------------------------------------------------
 local function create_jump_action(position)
     return function()
-        if not main_grid_active or not grid_frame then
+        if not _main_grid_active or not _grid_frame then
             return
         end
 
-        local frame     = grid_frame
-        local text_size = grid_text_size
+        local frame     = _grid_frame
+        local text_size = _grid_text_size
 
         hs.mouse.absolutePosition({
             x = frame.x + position.x * frame.w,
             y = frame.y + position.y * frame.h,
         })
 
-        if not sub_grid_active then
+        if not _sub_grid_active then
             show_subgrid(position)
         else
             hide_grid()
@@ -468,8 +468,8 @@ end
 --   start_keytap()
 --
 -- State changes:
---   main_grid_active
---   sub_grid_active
+--   _main_grid_active
+--   _sub_grid_active
 --------------------------------------------------------------------------------
 function M.show(jump_key)
     return function(done)
@@ -484,45 +484,45 @@ function M.show(jump_key)
 
         local window_frame = window:frame()
 
-        if not canvas then
+        if not _canvas then
             create_canvas(window_frame)
         end
 
-        if not canvas then
+        if not _canvas then
             done()
             return
         end
 
         if jump_key then
-            local position = positions_by_key[string.lower(jump_key)]
+            local position = _positions_by_key[string.lower(jump_key)]
 
             if not position then
                 done()
                 return
             end
 
-            if not main_grid_active or not grid_frame then
-                grid_frame      = window_frame
-                grid_text_size  = conf.text.font_size
-                sub_grid_active = false
+            if not _main_grid_active or not _grid_frame then
+                _grid_frame      = window_frame
+                _grid_text_size  = conf.text.font_size
+                _sub_grid_active = false
             end
 
             show_subgrid(position)
         else
-            grid_frame      = window_frame
-            grid_text_size  = conf.text.font_size
-            sub_grid_active = false
+            _grid_frame      = window_frame
+            _grid_text_size  = conf.text.font_size
+            _sub_grid_active = false
 
             render_grid()
         end
 
         -- Start temporary eventtap
-        if not keytap then
-            keytap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, handle_keydown)
+        if not _keytap then
+            _keytap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, handle_keydown)
         end
 
-        if not keytap:isEnabled() then
-            keytap:start()
+        if not _keytap:isEnabled() then
+            _keytap:start()
         end
 
         done()
@@ -553,11 +553,11 @@ end
 --------------------------------------------------------------------------------
 function M.init()
     -- Map each configured jump key to its corresponding action
-    for _, v in ipairs(positions) do
+    for _, v in ipairs(_positions) do
         local key = string.lower(v.key)
 
-        jump_actions[key]     = create_jump_action(v)
-        positions_by_key[key] = v
+        _jump_actions[key]     = create_jump_action(v)
+        _positions_by_key[key] = v
     end
 end
 

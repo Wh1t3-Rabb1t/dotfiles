@@ -176,7 +176,7 @@ end
 
 
 --------------------------------------------------------------------------------
--- Send keystrokes (while bypassing active eventtap).
+-- Invoke keystrokes as if typed (while bypassing active eventtap).
 --
 -- Parameters:
 --   mods (table):   Containing valid modifier strings i.e. 'cmd'
@@ -185,7 +185,7 @@ end
 -- Calls:
 --   util.toggle_tap()
 --------------------------------------------------------------------------------
-function M.send_keys(mods, key)
+function M.press(mods, key)
     return function(done)
         done = done or function() end
 

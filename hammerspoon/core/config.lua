@@ -24,10 +24,11 @@ M.grid = {
     },
 
     rings = {
-        radius  = 24,
-        stroke  = 2,
-        color   = { red = 1, green = 0, blue = 0, alpha = 1 },
-        visible = true,
+        radius         = 24,
+        stroke         = 2,
+        color          = { red = 1, green = 0, blue = 0, alpha = 1 },
+        visible        = false,
+        jump_animation = true,
     },
 
     -- Grid jump invocation key bindings

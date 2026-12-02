@@ -241,7 +241,7 @@ M.apps.kitty = {
             { key = 'm', action = wk.send_keys({'cmd', 'ctrl', 'alt'}, 'm'),       desc = 'New split'    },
             { key = 'W', action = wk.send_keys({'cmd', 'shift'}, 'd'),             desc = 'Close'        },
 
-            -- { key = 'M', action = wk.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'm') ,                  desc = 'New window'   },
+            -- { key = 'M', action = wk.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'm'),                   desc = 'New window'   },
             -- { key = 'D', action = { wk.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'w'), wk.refresh() }, desc = 'Detach split' },
 
         },

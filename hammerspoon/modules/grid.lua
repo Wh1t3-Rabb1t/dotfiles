@@ -88,7 +88,7 @@ end
 --   pulse_timer
 --------------------------------------------------------------------------------
 local function animate_ring(frame, position, text_size)
-    if not conf.rings.visible then
+    if not conf.rings.jump_animation then
         return
     end
 

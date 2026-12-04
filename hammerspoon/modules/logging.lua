@@ -7,8 +7,8 @@ local state = require('state')
 -- Debug currently filled layout slots for each screen.
 --------------------------------------------------------------------------------
 function M.slot_data()
-    for _, screen in ipairs(hs.screen.allScreens()) do
-        local layout = state.screens[screen:id()].layout
+    for _, v in ipairs(hs.screen.allScreens()) do
+        local layout = state.screens[v:id()].layout
 
         if layout.left      then print('left: ' .. layout.left:title())     end
         if layout.right     then print('right: ' .. layout.right:title())   end

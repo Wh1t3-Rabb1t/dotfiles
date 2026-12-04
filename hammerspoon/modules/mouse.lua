@@ -55,15 +55,15 @@ local CANVAS_SIZE = HALF_SIZE * 2
 local function move_mouse()
     local dx, dy = 0, 0
 
-    for _, direction in pairs(state.mouse.active_directions) do
-        if direction == 'left' then
-            dx = dx - 1
-        elseif direction == 'right' then
-            dx = dx + 1
-        elseif direction == 'up' then
+    for _, v in pairs(state.mouse.active_directions) do
+        if v == 'up' then
             dy = dy - 1
-        elseif direction == 'down' then
+        elseif v == 'down' then
             dy = dy + 1
+        elseif v == 'left' then
+            dx = dx - 1
+        elseif v == 'right' then
+            dx = dx + 1
         end
     end
 

@@ -4,6 +4,8 @@
 
 ## IMMEDIATE TASKS:
 
+- Change all loop styling to i, v or _ etc.
+
 - Make the wk and mouse modules launchable via an action from each other
   (i.e. M = Launch mouse module).
 

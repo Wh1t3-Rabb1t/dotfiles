@@ -22,9 +22,9 @@ local function clear_slots(target)
     local screen_id = clear_all and target or target:screen():id()
     local layout    = state.screens[screen_id].layout
 
-    for _, name in ipairs({ 'maximized', 'left', 'right' }) do
-        if clear_all or layout[name] == target then
-            layout[name] = false
+    for _, v in ipairs({ 'maximized', 'left', 'right' }) do
+        if clear_all or layout[v] == target then
+            layout[v] = false
         end
     end
 end
@@ -100,9 +100,9 @@ end
 --   idx (number):  Index of the target window if it exists in the state table
 --------------------------------------------------------------------------------
 local function get_window_idx(wins, win)
-    for idx, window in ipairs(wins) do
-        if window == win then
-            return idx
+    for i, v in ipairs(wins) do
+        if v == win then
+            return i
         end
     end
 end
@@ -188,8 +188,8 @@ local function get_slot(start_id, win, reverse)
 
     local start_idx
 
-    for i, screen in ipairs(screens) do
-        if screen:id() == start_id then
+    for i, v in ipairs(screens) do
+        if v:id() == start_id then
             start_idx = i
 
             break
@@ -206,13 +206,11 @@ local function get_slot(start_id, win, reverse)
         local screen_id = screens[idx]:id()
         local layout    = state.screens[screen_id].layout
 
-        for _, name in ipairs(slot_order) do
-            if layout[name] then
-                local slot = layout[name]
+        for _, v in ipairs(slot_order) do
+            if layout[v] then
+                local slot = layout[v]
 
                 if slot ~= win and slot:screen():id() == screen_id then
-                    print(name)
-
                     return slot
                 end
             end
@@ -263,23 +261,23 @@ end
 local function set_empty_slots(screen_id)
     local layout = state.screens[screen_id].layout
 
-    for _, win in ipairs(hs.window.orderedWindows()) do
-        local win_is_std     = win:isStandard() and win:isVisible()
-        local on_same_screen = win:screen():id() == screen_id
-        local disallowed     = conf.disallowed_apps[win:application():name()]
+    for _, v in ipairs(hs.window.orderedWindows()) do
+        local win_is_std     = v:isStandard() and v:isVisible()
+        local on_same_screen = v:screen():id() == screen_id
+        local disallowed     = conf.disallowed_apps[v:application():name()]
 
         local slot
 
         if win_is_std and on_same_screen and not disallowed then
-            if is_fullscreen(win) then
+            if is_fullscreen(v) then
                 slot = 'maximized'
             else
-                slot = get_window_alignment(win)
+                slot = get_window_alignment(v)
             end
         end
 
         if slot and not layout[slot] then
-            layout[slot] = win
+            layout[slot] = v
         end
     end
 end
@@ -587,8 +585,8 @@ function M.move_to_slot(direction)
         then
             local screens = hs.screen.allScreens()
 
-            for i, screen in ipairs(screens) do
-                if screen:id() == id then
+            for i, v in ipairs(screens) do
+                if v:id() == id then
                     local next_screen = screens[i % #screens + 1]
 
                     slot = state.screens[next_screen:id()].layout
@@ -615,59 +613,6 @@ function M.move_to_slot(direction)
         done()
     end
 end
-
-
--- function M.move_to_slot(direction)
---     assert(
---         direction == 'left' or direction == 'right',
---         "direction must be 'left' or 'right'"
---     )
---
---     return function(done)
---         done = done or function() end
---
---         local win  = state.windows.curr_win
---         local id   = win:screen():id()
---         local slot = state.screens[id].layout
---
---         local target_next_screen = false
---
---         if slot.maximized == win then
---             target_next_screen = true
---         elseif slot.left == win and direction == 'left' then
---             target_next_screen = true
---         elseif slot.right == win and direction == 'right' then
---             target_next_screen = true
---         end
---
---         if target_next_screen then
---             local screens = hs.screen.allScreens()
---
---             for i, screen in ipairs(screens) do
---                 if screen:id() == id then
---                     local next_screen = screens[i % #screens + 1]
---
---                     slot = state.screens[next_screen:id()].layout
---                     id   = next_screen:id()
---
---                     break
---                 end
---             end
---         end
---
---         clear_slots(win)
---
---         slot[direction] = win
---
---         snap_layout(id)
---         util.toggle_popups('off', 'on')
---         set_empty_slots(id)
---
---         done()
---     end
--- end
-
-
 
 
 --------------------------------------------------------------------------------
@@ -977,11 +922,12 @@ function M.init()
     -- Kind of a hack. This prevents breakage when closing the last open window
     -- of an application without quitting the app.
     if not focused_win then
-        for _, app in ipairs(state.apps.list) do
-            for _, win in ipairs(state.apps[app:name()].wins) do
-                if win then
-                    win:application():activate()
-                    focused_win = win
+        for _, v in ipairs(state.apps.list) do
+            for _, w in ipairs(state.apps[v:name()].wins) do
+                if w then
+                    w:application():activate()
+
+                    focused_win = w
 
                     break
                 end
@@ -995,9 +941,9 @@ function M.init()
         wins     = {},
     }
 
-    for _, app in ipairs(state.apps.list) do
-        for _, win in ipairs(state.apps[app:name()].wins) do
-            window_data.wins[#window_data.wins + 1] = win
+    for _, v in ipairs(state.apps.list) do
+        for _, w in ipairs(state.apps[v:name()].wins) do
+            window_data.wins[#window_data.wins+1] = w
         end
     end
 
@@ -1010,10 +956,12 @@ function M.init()
             state.windows.curr_win
         )
 
-        for _, screen in ipairs(hs.screen.allScreens()) do
-            clear_slots(screen:id())
-            set_empty_slots(screen:id())
-            snap_layout(screen:id())
+        for _, v in ipairs(hs.screen.allScreens()) do
+            local screen_id = v:id()
+
+            clear_slots(screen_id)
+            set_empty_slots(screen_id)
+            snap_layout(screen_id)
         end
     end
 end

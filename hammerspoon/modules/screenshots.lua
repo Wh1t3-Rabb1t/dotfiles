@@ -37,12 +37,12 @@ end
 --   rename_screenshot()
 --------------------------------------------------------------------------------
 function M.move_screenshots(files)
-    for _, file in ipairs(files) do
-        if file:match('Screenshot') then
+    for _, v in ipairs(files) do
+        if v:match('Screenshot') then
             hs.timer.doAfter(0.5, function()
-                local new_file = sanitize_name(file)
+                local new_file = sanitize_name(v)
 
-                rename_screenshot(file, new_file)
+                rename_screenshot(v, new_file)
             end)
         end
     end

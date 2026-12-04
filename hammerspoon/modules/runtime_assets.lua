@@ -106,13 +106,13 @@ local function queue_actions( ... )
     local actions = { ... }
 
     return function()
-        for _, action in ipairs(actions) do
-            if type(action) == 'function' then
-                _queue.items[#_queue.items+1] = action
+        for _, v in ipairs(actions) do
+            if type(v) == 'function' then
+                _queue.items[#_queue.items+1] = v
 
-            elseif type(action) == 'table' then
-                for _, job in ipairs(action) do
-                    _queue.items[#_queue.items+1] = job
+            elseif type(v) == 'table' then
+                for _, w in ipairs(v) do
+                    _queue.items[#_queue.items+1] = w
                 end
             end
         end
@@ -128,6 +128,7 @@ local function queue_actions( ... )
 
             if not job then
                 _queue.running = false
+
                 return
             end
 
@@ -173,8 +174,8 @@ local function add_shift(mods)
     local result = {}
 
     if mods then
-        for i, mod in ipairs(mods) do
-            result[i] = mod
+        for i, v in ipairs(mods) do
+            result[i] = v
         end
     end
 
@@ -218,8 +219,8 @@ local function fmt_key_combinations(binding_tbl)
 
     local consume_shift = false
 
-    for _, mod in ipairs(mods) do
-        if mod == 'shift' then
+    for _, v in ipairs(mods) do
+        if v == 'shift' then
             if key:match('^[a-z]$') then
                 key           = key:upper()
                 consume_shift = true
@@ -234,9 +235,9 @@ local function fmt_key_combinations(binding_tbl)
 
     local parts = {}
 
-    for _, mod in ipairs(mods) do
-        if mod ~= 'shift' or not consume_shift then
-            parts[#parts+1] = _mod_names[mod] or mod
+    for _, v in ipairs(mods) do
+        if v ~= 'shift' or not consume_shift then
+            parts[#parts+1] = _mod_names[v] or v
         end
     end
 
@@ -263,15 +264,15 @@ local function fmt_menu_text(app_name, binding_tbl)
     local len = 0
 
     -- Find longest key across all categories
-    for _, category in ipairs(binding_tbl) do
-        for _, binding in ipairs(category.bindings) do
-            len = math.max(len, #fmt_key_combinations(binding))
+    for _, v in ipairs(binding_tbl) do
+        for _, w in ipairs(v.bindings) do
+            len = math.max(len, #fmt_key_combinations(w))
         end
     end
 
     -- Text styling
     local title_font = { name = 'Menlo-BoldItalic', size = 18 }
-    local base_font  = { name = 'Menlo', size = 14 }
+    local base_font  = { name = 'Menlo',            size = 14 }
 
     local styles = {
         title = { font = title_font, color = rgb(205, 205, 205) },
@@ -287,16 +288,16 @@ local function fmt_menu_text(app_name, binding_tbl)
     local text        = styled_text.new(title, styles.title)
                      .. styled_text.new('\n\n', styles.title)
 
-    for c, category in ipairs(binding_tbl) do
-        -- Category heading
+    for i, v in ipairs(binding_tbl) do
+        -- Heading
         text = text
-            .. styled_text.new(category.category .. ':', styles.group)
+            .. styled_text.new(v.category .. ':', styles.group)
             .. styled_text.new('\n', styles.group)
 
-        -- Category bindings
-        for i, binding in ipairs(category.bindings) do
-            local display = fmt_key_combinations(binding)
-            local desc    = (binding.desc and binding.desc) or binding.on_down.desc
+        -- Bindings
+        for j, w in ipairs(v.bindings) do
+            local display = fmt_key_combinations(w)
+            local desc    = (w.desc and w.desc) or w.on_down.desc
 
             text = text
                 .. styled_text.new(fmt:format(display), styles.key)
@@ -304,13 +305,13 @@ local function fmt_menu_text(app_name, binding_tbl)
                 .. styled_text.new(desc, styles.desc)
                 .. ' '
 
-            if i < #category.bindings then
+            if j < #v.bindings then
                 text = text .. styled_text.new('\n', styles.desc)
             end
         end
 
         -- Blank line between categories
-        if c < #binding_tbl then
+        if i < #binding_tbl then
             text = text .. styled_text.new('\n\n', styles.desc)
         end
     end
@@ -389,10 +390,10 @@ end
 local function fmt_lookup(binding_tbl)
     local lookup = {}
 
-    for _, category in ipairs(binding_tbl) do
-        for _, v in ipairs(category.bindings) do
-            local key  = v.key
-            local mods = v.mods
+    for _, v in ipairs(binding_tbl) do
+        for _, w in ipairs(v.bindings) do
+            local key  = w.key
+            local mods = w.mods
 
             -- Uppercase letters and shifted punctuation implicitly mean shift
             if #key == 1 then
@@ -407,8 +408,8 @@ local function fmt_lookup(binding_tbl)
 
             local lookup_key = binding_id(key, mods)
 
-            local on_down = (v.on_down and v.on_down.action) or v.action
-            local on_up   = v.on_up and v.on_up.action
+            local on_down = (w.on_down and w.on_down.action) or w.action
+            local on_up   = w.on_up and w.on_up.action
 
             lookup[lookup_key] = {
                 on_down   = queue_actions(on_down),
@@ -604,9 +605,9 @@ function M.init()
     })
 
     -- Runtime bindings/assets
-    for app_name, bindings in pairs(keymaps.apps) do
-        cache.lookup[app_name] = fmt_lookup(bindings)
-        cache.assets[app_name] = fmt_popups(app_name, bindings)
+    for i, v in pairs(keymaps.apps) do
+        cache.lookup[i] = fmt_lookup(v)
+        cache.assets[i] = fmt_popups(i, v)
     end
 
     -- Create taps

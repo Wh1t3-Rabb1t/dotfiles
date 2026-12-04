@@ -18,17 +18,17 @@ local function get_popup_w_h(popups, spacing, stacking)
     local width  = 0
     local height = 0
 
-    for i, popup in ipairs(popups) do
+    for i, v in ipairs(popups) do
         if stacking == 'vertical' then
-            width  = math.max(width, popup.frame.w)
-            height = height + popup.frame.h
+            width  = math.max(width, v.frame.w)
+            height = height + v.frame.h
 
             if i < #popups then
                 height = height + spacing
             end
         elseif stacking == 'horizontal' then
-            width  = width + popup.frame.w
-            height = math.max(height, popup.frame.h)
+            width  = width + v.frame.w
+            height = math.max(height, v.frame.h)
 
             if i < #popups then
                 width = width + spacing
@@ -59,21 +59,22 @@ local function get_popup_x_y(popups, spacing, stacking)
 
     local coords = {}
 
-    for i, popup in ipairs(popups) do
+    for i, v in ipairs(popups) do
         if stacking == 'horizontal' then
             coords[i] = {
                 x = x,
                 y = 0,
             }
 
-            x = x + popup.frame.w + spacing
+            x = x + v.frame.w + spacing
+
         elseif stacking == 'vertical' then
             coords[i] = {
                 x = 0,
                 y = y,
             }
 
-            y = y + popup.frame.h + spacing
+            y = y + v.frame.h + spacing
         end
     end
 
@@ -123,6 +124,11 @@ end
 --   spacing  (number):  Space between adjacent popups
 --   stacking (string):  'horizontal' or 'vertical'
 --
+-- Calls:
+--   get_popup_w_h()
+--   get_popup_x_y()
+--   get_popup_anchor()
+--
 -- Returns:
 --   coords (table):  x and y coordinates for each popup
 --------------------------------------------------------------------------------
@@ -146,9 +152,9 @@ local function get_popup_coords(win, popups)
 
     local anchor = get_popup_anchor(win:frame(), dimensions.w, dimensions.h)
 
-    for _, coord in ipairs(coords) do
-        coord.x = coord.x + anchor.x
-        coord.y = coord.y + anchor.y
+    for _, v in ipairs(coords) do
+        v.x = v.x + anchor.x
+        v.y = v.y + anchor.y
     end
 
     return coords
@@ -165,8 +171,8 @@ end
 --   get_popup_coords()
 --------------------------------------------------------------------------------
 function M.toggle_popups(target, ... )
-    for _, set_to in ipairs({ ... }) do
-        if set_to == 'on' then
+    for _, v in ipairs({ ... }) do
+        if v == 'on' then
             local win = state.windows.curr_win
 
             local popups = {}
@@ -184,16 +190,16 @@ function M.toggle_popups(target, ... )
 
             local coords = get_popup_coords(win, popups)
 
-            for i, v in ipairs(popups) do
-                v.popup:topLeft(coords[i])
-                v.popup:alpha(state[target].opacity)
-                v.popup:show(0.15)
+            for j, w in ipairs(popups) do
+                w.popup:topLeft(coords[j])
+                w.popup:alpha(state[target].opacity)
+                w.popup:show(0.15)
             end
 
-        elseif set_to == 'off' then
-            for _, v in pairs(cache.assets) do
-                if v.popup:isShowing() then
-                    v.popup:hide()
+        elseif v == 'off' then
+            for _, w in pairs(cache.assets) do
+                if w.popup:isShowing() then
+                    w.popup:hide()
                 end
             end
         end
@@ -211,11 +217,11 @@ end
 --   windows.border
 --------------------------------------------------------------------------------
 function M.toggle_border( ... )
-    for _, set_to in ipairs({ ... }) do
+    for _, v in ipairs({ ... }) do
         local win    = state.windows.curr_win
         local border = state.windows.border
 
-        if set_to == 'on' then
+        if v == 'on' then
             -- Create border if it doesn't already exist
             if not border then
                 border = hs.canvas.new(win:frame())
@@ -237,7 +243,7 @@ function M.toggle_border( ... )
 
             border:show()
 
-        elseif set_to == 'off' then
+        elseif v == 'off' then
             border:hide()
         end
     end
@@ -248,17 +254,18 @@ end
 -- Toggle event tap.
 --
 -- Parameters:
---   (string):  Either 'on' or 'off'
+--   target (string):  Either 'wk' or 'mouse'
+--   (string):         Either 'on' or 'off'
 --
 -- State changes:
 --   state.wk.tap_active
 --------------------------------------------------------------------------------
 function M.toggle_tap(target, ... )
-    for _, set_to in ipairs({ ... }) do
-        if set_to == 'on' then
+    for _, v in ipairs({ ... }) do
+        if v == 'on' then
             state[target].tap_active = true
             cache.taps[target]:start()
-        elseif set_to == 'off' then
+        elseif v == 'off' then
             state[target].tap_active = false
             cache.taps[target]:stop()
         end

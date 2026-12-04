@@ -140,8 +140,8 @@ function M.insert()
         local popup = cache.assets.insert.popup
 
         local function end_insert_mode(hotkeys, active_popup)
-            for _, hk in ipairs(hotkeys) do
-                hk:disable()
+            for _, v in ipairs(hotkeys) do
+                v:disable()
             end
 
             active_popup:hide()

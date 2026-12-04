@@ -35,11 +35,11 @@ local function create_watcher()
     local watcher = hs.screen.watcher.new(function()
         local screen_data = {}
 
-        for _, screen in ipairs(hs.screen.allScreens()) do
-            local id = screen:id()
+        for _, v in ipairs(hs.screen.allScreens()) do
+            local screen_id = v:id()
 
-            if util.tbl(state.screens[id]) then
-                screen_data[id] = state.screens[id]
+            if util.tbl(state.screens[screen_id]) then
+                screen_data[screen_id] = state.screens[screen_id]
             end
         end
 
@@ -184,12 +184,12 @@ function M.print_brightness()
     return function(done)
         done = done or function() end
 
-        for _, screen in ipairs(hs.screen.allScreens()) do
-            local brightness = state.screens[screen:id()].brightness or 100
+        for _, v in ipairs(hs.screen.allScreens()) do
+            local brightness = state.screens[v:id()].brightness or 100
 
             hs.alert.show('Brightness: ' .. brightness,
                 _alert_fmt,
-                screen,
+                v,
                 0.5
             )
         end
@@ -211,11 +211,11 @@ end
 --   _watchers.initialized
 --------------------------------------------------------------------------------
 function M.init()
-    for _, screen in ipairs(hs.screen.allScreens()) do
-        local id = screen:id()
+    for _, v in ipairs(hs.screen.allScreens()) do
+        local id = v:id()
 
         if not util.tbl(state.screens[id]) then
-            local data = get_screen_data(screen)
+            local data = get_screen_data(v)
 
             if data then
                 state.screens[id] = data

@@ -36,9 +36,9 @@ local function get_app_wins(app)
 
     local app_wins = {}
 
-    for _, win in ipairs(app:allWindows()) do
-        if win:isStandard() and win:isVisible() then
-            app_wins[#app_wins+1] = win
+    for _, v in ipairs(app:allWindows()) do
+        if v:isStandard() and v:isVisible() then
+            app_wins[#app_wins+1] = v
         end
     end
 
@@ -67,21 +67,21 @@ function M.init()
 
     local sorted_apps = sort_apps()
 
-    for _, app in ipairs(sorted_apps) do
-        local app_wins = get_app_wins(app)
+    for _, v in ipairs(sorted_apps) do
+        local app_wins = get_app_wins(v)
 
         if app_wins then
-            apps.list[#apps.list+1] = app
+            apps.list[#apps.list+1] = v
 
-            apps[app:name()] = {
+            apps[v:name()] = {
                 idx     = 1,
                 wins    = app_wins,
-                -- watcher = create_watcher(app),
+                -- watcher = create_watcher(v),
             }
 
             -- -- Init/start watchers
-            -- if util.tbl(state.apps[app:name()]) then
-            --     state.apps[app:name()].watcher:start({
+            -- if util.tbl(state.apps[v:name()]) then
+            --     state.apps[v:name()].watcher:start({
             --         hs.uielement.watcher.focusedWindowChanged,
             --     })
             -- end

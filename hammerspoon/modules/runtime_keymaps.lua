@@ -52,16 +52,16 @@ M.apps.mouse = {
 --------------------------------------------------------------------------------
 M.apps.wk = {
     -- MacOS default keybindings:  https://support.apple.com/en-ca/102650
+
     {
         category = 'Windows',
         bindings = {
-            -- { key = ':', action = win.cycle_open('next'),                       desc = 'Next window' },
-            -- { key = 'H', action = win.cycle_open('prev'),                       desc = 'Prev window' },
             { key = 'n', action = { wk.press({'cmd'}, 'n'), wk.refresh() }, desc = 'Open window' },
             { key = 'm', action = { wk.press({'cmd'}, 't'), wk.refresh() }, desc = 'Open tab'    },
             { key = 'W', action = { wk.press({'cmd'}, 'w'), wk.refresh() }, desc = 'Close tab'   },
         },
     },
+
     {
         category = 'Layout',
         bindings = {
@@ -73,6 +73,17 @@ M.apps.wk = {
             { key = 's', action = win.resize('left'),         desc = 'Resize left'    },
             { key = 'g', action = win.maximize(),             desc = 'Maximize'       },
             { key = 'G', action = win.swap(),                 desc = 'Swap positions' },
+
+            -- { key = 'w', action = win.move_to_screen('next'),     desc = 'To next screen'  },
+            -- { key = 'r', action = win.move_to_screen('prev'),     desc = 'To prev screen'  },
+            -- { key = ':', action = win.cycle_open('next'),         desc = 'Next window'     },
+            -- { key = 'H', action = win.cycle_open('prev'),         desc = 'Prev window'     },
+            -- { key = 'H', action = win.cycle_app_specific('next'), desc = 'Next app window' },
+            -- { key = 'J', action = win.cycle_app_specific('prev'), desc = 'Prev app window' },
+            -- { key = 'H', action = win.cycle_all_apps('next'),     desc = 'Next app'        },
+            -- { key = 'J', action = win.cycle_all_apps('prev'),     desc = 'Prev app'        },
+            -- { key = '?', action = win.cycle_main_apps(),          desc = 'Cycle main apps' },
+
         },
     },
     {
@@ -84,14 +95,6 @@ M.apps.wk = {
             { key = 'Y', action = wk.opacity('down'),    desc = 'Opacity down'    },
         },
     },
-    -- {
-    --     category = 'Clipboard',
-    --     bindings = {
-    --         { key = 'c', action = wk.press({'cmd'}, 'c'), desc = 'Copy'  },
-    --         { key = 'x', action = wk.press({'cmd'}, 'x'), desc = 'Cut'   },
-    --         { key = 'v', action = wk.press({'cmd'}, 'v'), desc = 'Paste' },
-    --     },
-    -- },
     {
         category = 'Brightness',
         bindings = {
@@ -105,8 +108,8 @@ M.apps.wk = {
         bindings = {
             { key = 'Z',      action = wk.press({'cmd'}, '='), desc = 'Zoom in'     },
             { key = 'J',      action = wk.press({'cmd'}, '-'), desc = 'Zoom out'    },
-            { key = 'X',      action = wifi.toggle_wifi(),         desc = 'Toggle wifi' },
-            { key = 'escape', action = wk.quit(),                  desc = 'Cancel'      },
+            { key = 'X',      action = wifi.toggle_wifi(),     desc = 'Toggle wifi' },
+            { key = 'escape', action = wk.quit(),              desc = 'Cancel'      },
         },
     },
 }
@@ -206,6 +209,16 @@ M.apps['Brave Browser'] = {
             { key = '/', action = { wk.press({'cmd', 'shift'}, 'a'), wk.insert() }, desc = 'Search tabs'     },
         },
     },
+
+    -- {
+    --     category = 'Clipboard',
+    --     bindings = {
+    --         { key = 'c', action = wk.press({'cmd'}, 'c'), desc = 'Copy'  },
+    --         { key = 'x', action = wk.press({'cmd'}, 'x'), desc = 'Cut'   },
+    --         { key = 'v', action = wk.press({'cmd'}, 'v'), desc = 'Paste' },
+    --     },
+    -- },
+
     {
         category = 'Misc',
         bindings = {

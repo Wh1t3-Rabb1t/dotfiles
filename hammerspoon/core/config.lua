@@ -27,7 +27,7 @@ M.grid = {
         radius         = 24,
         stroke         = 2,
         color          = { red = 1, green = 0, blue = 0, alpha = 1 },
-        visible        = false,
+        visible        = true,
         jump_animation = true,
     },
 

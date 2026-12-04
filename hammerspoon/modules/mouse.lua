@@ -412,6 +412,7 @@ function M.quit()
         for i in pairs(state.mouse.active_directions) do
             state.mouse.active_directions[i] = nil
         end
+
         for i in pairs(state.mouse.consumed) do
             state.mouse.consumed[i] = nil
         end

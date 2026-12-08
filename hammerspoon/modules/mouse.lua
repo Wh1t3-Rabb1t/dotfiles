@@ -7,6 +7,10 @@ local cache = require('cache')
 
 -- Locals.
 --------------------------------------------------------------------------------
+local _mouse             = state.mouse
+local _active_directions = _mouse.active_directions
+local _consumed_keys     = _mouse.consumed
+
 local _mouse_circle
 local _movement_timer
 local _animation_timer
@@ -55,7 +59,7 @@ local CANVAS_SIZE = HALF_SIZE * 2
 local function move_mouse()
     local dx, dy = 0, 0
 
-    for _, v in pairs(state.mouse.active_directions) do
+    for _, v in pairs(_active_directions) do
         if v == 'up' then
             dy = dy - 1
         elseif v == 'down' then
@@ -266,9 +270,6 @@ end
 --   Changing direction resets acceleration.
 --   Inactivity resets acceleration after SCROLL_RESET_DELAY seconds.
 --
--- Calls:
---   util.toggle_tap()
---
 -- State changes:
 --   _scroll_state.direction
 --   _scroll_state.delta
@@ -321,8 +322,8 @@ end
 --   move_mouse()
 --
 -- State changes:
---   state.mouse.move_actions
---   state.mouse.active_directions
+--   _mouse.move_actions
+--   _active_directions
 --
 -- Returns:
 --   action (function):  Directional movement fn
@@ -339,7 +340,7 @@ function M.move(direction)
     local function action(done)
         done = done or function() end
 
-        if next(state.mouse.active_directions) == nil then
+        if next(_active_directions) == nil then
             return
             done()
         end
@@ -361,7 +362,7 @@ function M.move(direction)
         done()
     end
 
-    state.mouse.move_actions[action] = direction
+    _mouse.move_actions[action] = direction
 
     return action
 end
@@ -396,8 +397,8 @@ end
 --   M.stop_movement_timer()()
 --
 -- State changes:
---   state.mouse.active_directions
---   state.mouse.consumed
+--   _active_directions
+--   _consumed_keys
 --------------------------------------------------------------------------------
 function M.quit()
     return function(done)
@@ -409,12 +410,12 @@ function M.quit()
 
         M.stop_movement_timer()()
 
-        for i in pairs(state.mouse.active_directions) do
-            state.mouse.active_directions[i] = nil
+        for i in pairs(_active_directions) do
+            _active_directions[i] = nil
         end
 
-        for i in pairs(state.mouse.consumed) do
-            state.mouse.consumed[i] = nil
+        for i in pairs(_consumed_keys) do
+            _consumed_keys[i] = nil
         end
 
         done()
@@ -435,7 +436,7 @@ end
 --   util.toggle_tap()
 --------------------------------------------------------------------------------
 function M.launch()
-    if state.mouse.tap_active then
+    if _mouse.tap_active then
         return
     end
 

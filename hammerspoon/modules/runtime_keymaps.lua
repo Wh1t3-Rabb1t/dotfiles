@@ -10,6 +10,19 @@ local wifi    = require('wifi')
 M.apps = {}
 
 
+-- Insert mode bindings.
+--------------------------------------------------------------------------------
+M.apps.insert = {
+    {
+        category = 'Bound until invoked',
+        bindings = {
+            { key = 'enter',  desc = 'Relaunch menu' },
+            { key = 'escape', desc = 'Cancel'        },
+        }
+    }
+}
+
+
 -- Mouse control bindings.
 --------------------------------------------------------------------------------
 M.apps.mouse = {
@@ -28,7 +41,7 @@ M.apps.mouse = {
             {
                 key     = ';',
                 on_down = { action = grid.show(), desc = 'Show' },
-                on_up   = { action = grid.hide(), desc = 'hide' },
+                on_up   = { action = grid.hide(), desc = 'Hide' },
             },
         },
     },
@@ -86,6 +99,7 @@ M.apps.wk = {
 
         },
     },
+
     {
         category = 'Popups',
         bindings = {

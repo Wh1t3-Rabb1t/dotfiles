@@ -96,7 +96,7 @@ end
 -- Queue chained actions (i.e. launch window then display related popup).
 --
 -- Parameters:
---   (table):  Action(s) to be queued for execution at runtime
+--   (function | table):  Action(s) to be queued for execution at runtime
 --
 -- State changes:
 --   _queue.items
@@ -565,7 +565,7 @@ local function create_mouse_tap()
                 mouse.stop_movement_timer()()
             end
 
-            -- Perform key_up action if present
+            -- Perform on_up action if present
             if action and type(action.on_up) == 'function' then
                 action.on_up()
             end
@@ -584,8 +584,8 @@ end
 -- Init module.
 --
 -- Calls:
---   fmt_lookup()
 --   fmt_popups()
+--   fmt_lookup()
 --   create_event_tap()
 --   create_mouse_tap()
 --
@@ -594,15 +594,7 @@ end
 --------------------------------------------------------------------------------
 function M.init()
     -- Temporary insert bindings
-    cache.assets.insert = fmt_popups('insert', {
-        {
-            category = 'Bound until invoked',
-            bindings = {
-                { key = 'enter',  desc = 'Relaunch menu' },
-                { key = 'escape', desc = 'Cancel'        }
-            }
-        }
-    })
+    cache.assets.insert = fmt_popups('insert', keymaps.apps.insert)
 
     -- Runtime bindings/assets
     for i, v in pairs(keymaps.apps) do

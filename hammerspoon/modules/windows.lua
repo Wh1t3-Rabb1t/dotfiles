@@ -5,6 +5,12 @@ local conf  = require('config')
 local util  = require('util')
 
 
+-- Locals.
+--------------------------------------------------------------------------------
+local _screens = state.screens
+local _apps    = state.apps
+
+
 -- Clear window assignments from the screen layout.
 --
 -- Parameters:
@@ -13,14 +19,14 @@ local util  = require('util')
 --     hs.screen:id() (number):  Clear every slot on the screen with this ID
 --
 -- State changes:
---   state.screens[screen_id].layout.maximized
---   state.screens[screen_id].layout.left
---   state.screens[screen_id].layout.right
+--   _screens[screen_id].layout.maximized
+--   _screens[screen_id].layout.left
+--   _screens[screen_id].layout.right
 --------------------------------------------------------------------------------
 local function clear_slots(target)
     local clear_all = type(target) == 'number'
     local screen_id = clear_all and target or target:screen():id()
-    local layout    = state.screens[screen_id].layout
+    local layout    = _screens[screen_id].layout
 
     for _, v in ipairs({ 'maximized', 'left', 'right' }) do
         if clear_all or layout[v] == target then
@@ -41,7 +47,7 @@ end
 --------------------------------------------------------------------------------
 local function is_fullscreen(win)
     local win_frame    = win:frame()
-    local screen_frame = state.screens[win:screen():id()].frame
+    local screen_frame = _screens[win:screen():id()].frame
 
     local tolerance = 1
 
@@ -74,8 +80,8 @@ local function iterate_window_idx(app_name, direction)
         wins = state.windows.wins
         idx  = state.windows.idx
     else
-        wins = state.apps[app_name].wins
-        idx  = state.apps[app_name].idx
+        wins = _apps[app_name].wins
+        idx  = _apps[app_name].idx
     end
 
     local count = #wins
@@ -143,8 +149,8 @@ end
 local function get_slot_coords(screen_id)
     local border = 8
 
-    local frame   = state.screens[screen_id].frame
-    local divider = state.screens[screen_id].divider
+    local frame   = _screens[screen_id].frame
+    local divider = _screens[screen_id].divider
 
     local left_width  = frame.w * divider
     local right_width = frame.w - left_width
@@ -204,7 +210,7 @@ local function get_slot(start_id, win, reverse)
     for step = 1, #screens - 1 do
         local idx       = (start_idx - 1 + step * screen_step) % #screens + 1
         local screen_id = screens[idx]:id()
-        local layout    = state.screens[screen_id].layout
+        local layout    = _screens[screen_id].layout
 
         for _, v in ipairs(slot_order) do
             if layout[v] then
@@ -229,12 +235,12 @@ end
 --   get_window_alignment()
 --
 -- State changes:
---   state.screens[screen_id].layout.maximized
---   state.screens[screen_id].layout.left
---   state.screens[screen_id].layout.right
+--   _screens[screen_id].layout.maximized
+--   _screens[screen_id].layout.left
+--   _screens[screen_id].layout.right
 --------------------------------------------------------------------------------
 local function set_slots(win)
-    local layout = state.screens[win:screen():id()].layout
+    local layout = _screens[win:screen():id()].layout
 
     if is_fullscreen(win) then
         layout.maximized = win
@@ -254,12 +260,12 @@ end
 --   get_window_alignment()
 --
 -- State changes:
---   state.screens[screen_id].layout.maximized
---   state.screens[screen_id].layout.left
---   state.screens[screen_id].layout.right
+--   _screens[screen_id].layout.maximized
+--   _screens[screen_id].layout.left
+--   _screens[screen_id].layout.right
 --------------------------------------------------------------------------------
 local function set_empty_slots(screen_id)
-    local layout = state.screens[screen_id].layout
+    local layout = _screens[screen_id].layout
 
     for _, v in ipairs(hs.window.orderedWindows()) do
         local win_is_std     = v:isStandard() and v:isVisible()
@@ -293,12 +299,12 @@ end
 --   get_window_idx()
 --
 -- State changes:
---   state.apps[app_name].idx
+--   _apps[app_name].idx
 --   state.windows.idx
 --   state.windows.curr_win
 --------------------------------------------------------------------------------
 local function set_window_state(win, idx)
-    local curr_app = state.apps[win:application():name()]
+    local curr_app = _apps[win:application():name()]
 
     curr_app.idx = get_window_idx(curr_app.wins, win)
 
@@ -317,11 +323,11 @@ end
 --   util.toggle_border()
 --------------------------------------------------------------------------------
 local function snap_layout(screen_id)
-    local layout = state.screens[screen_id].layout
+    local layout = _screens[screen_id].layout
     local frames = get_slot_coords(screen_id)
 
     if layout.maximized then
-        layout.maximized:setFrame(state.screens[screen_id].frame, 0.02)
+        layout.maximized:setFrame(_screens[screen_id].frame, 0.02)
     else
         if layout.left then
             layout.left:raise()
@@ -382,7 +388,7 @@ end
 --   util.toggle_popups()
 --
 -- State changes:
---   state.screens[screen_id].layout.maximized
+--   _screens[screen_id].layout.maximized
 --------------------------------------------------------------------------------
 function M.maximize()
     return function(done)
@@ -390,7 +396,7 @@ function M.maximize()
 
         local win       = state.windows.curr_win
         local screen_id = win:screen():id()
-        local layout    = state.screens[screen_id].layout
+        local layout    = _screens[screen_id].layout
 
         layout.maximized = win
 
@@ -413,10 +419,10 @@ end
 --   util.toggle_popups()
 --
 -- State changes:
---   state.screens[screen_id].divider
---   state.screens[screen_id].layout.maximized
---   state.screens[screen_id].layout.left
---   state.screens[screen_id].layout.right
+--   _screens[screen_id].divider
+--   _screens[screen_id].layout.maximized
+--   _screens[screen_id].layout.left
+--   _screens[screen_id].layout.right
 --------------------------------------------------------------------------------
 function M.resize(direction)
     assert(
@@ -430,7 +436,7 @@ function M.resize(direction)
         local step      = 0.01
         local win       = state.windows.curr_win
         local screen_id = win:screen():id()
-        local screen    = state.screens[screen_id]
+        local screen    = _screens[screen_id]
         local divider   = screen.divider
         local layout    = screen.layout
 
@@ -479,8 +485,8 @@ end
 --   util.toggle_popups()
 --
 -- State changes:
---   state.screens[screen_id].layout.left
---   state.screens[screen_id].layout.right
+--   _screens[screen_id].layout.left
+--   _screens[screen_id].layout.right
 --------------------------------------------------------------------------------
 function M.swap()
     return function(done)
@@ -488,7 +494,7 @@ function M.swap()
 
         local win       = state.windows.curr_win
         local screen_id = win:screen():id()
-        local layout    = state.screens[screen_id].layout
+        local layout    = _screens[screen_id].layout
         local lhs       = layout.left
         local rhs       = layout.right
 
@@ -561,9 +567,9 @@ end
 --   set_empty_slots()
 --
 -- State changes:
---   state.screens[id].layout.maximized
---   state.screens[id].layout.left
---   state.screens[id].layout.right
+--   _screens[id].layout.maximized
+--   _screens[id].layout.left
+--   _screens[id].layout.right
 --------------------------------------------------------------------------------
 
 function M.move_to_slot(direction)
@@ -577,7 +583,7 @@ function M.move_to_slot(direction)
 
         local win  = state.windows.curr_win
         local id   = win:screen():id()
-        local slot = state.screens[id].layout
+        local slot = _screens[id].layout
 
         if slot.maximized == win
             or slot.left == win and direction == 'left'
@@ -589,7 +595,7 @@ function M.move_to_slot(direction)
                 if v:id() == id then
                     local next_screen = screens[i % #screens + 1]
 
-                    slot = state.screens[next_screen:id()].layout
+                    slot = _screens[next_screen:id()].layout
                     id   = next_screen:id()
 
                     direction = (direction == 'left') and 'right' or 'left'
@@ -657,7 +663,7 @@ function M.traverse_slots(direction)
         local reverse = direction == 'prev'
         local win     = state.windows.curr_win
         local id      = win:screen():id()
-        local slot    = state.screens[id].layout
+        local slot    = _screens[id].layout
 
         local target_slot
 
@@ -771,7 +777,7 @@ function M.cycle_app_specific(direction)
         done = done or function() end
 
         local app_name = state.windows.curr_win:application():name()
-        local curr_app = state.apps[app_name]
+        local curr_app = _apps[app_name]
 
         if not curr_app or #curr_app.wins < 2 then
             done()
@@ -819,7 +825,7 @@ function M.cycle_all_apps(direction)
         done = done or function() end
 
         local curr_app = state.windows.curr_win:application()
-        local apps     = state.apps.list
+        local apps     = _apps.list
         local count    = #apps
         local app_idx  = 0
 
@@ -922,8 +928,8 @@ function M.init()
     -- Kind of a hack. This prevents breakage when closing the last open window
     -- of an application without quitting the app.
     if not focused_win then
-        for _, v in ipairs(state.apps.list) do
-            for _, w in ipairs(state.apps[v:name()].wins) do
+        for _, v in ipairs(_apps.list) do
+            for _, w in ipairs(_apps[v:name()].wins) do
                 if w then
                     w:application():activate()
 
@@ -941,8 +947,8 @@ function M.init()
         wins     = {},
     }
 
-    for _, v in ipairs(state.apps.list) do
-        for _, w in ipairs(state.apps[v:name()].wins) do
+    for _, v in ipairs(_apps.list) do
+        for _, w in ipairs(_apps[v:name()].wins) do
             window_data.wins[#window_data.wins+1] = w
         end
     end

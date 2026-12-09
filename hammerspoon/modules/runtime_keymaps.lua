@@ -1,6 +1,7 @@
 local M = {}
 
 local wk      = require('wk')
+local popups  = require('popups')
 local mouse   = require('mouse')
 local grid    = require('grid')
 local screens = require('screens')
@@ -69,9 +70,9 @@ M.apps.wk = {
     {
         category = 'Windows',
         bindings = {
-            { key = 'n', action = { wk.press({'cmd'}, 'n'), wk.refresh() }, desc = 'Open window' },
-            { key = 'm', action = { wk.press({'cmd'}, 't'), wk.refresh() }, desc = 'Open tab'    },
-            { key = 'W', action = { wk.press({'cmd'}, 'w'), wk.refresh() }, desc = 'Close tab'   },
+            { key = 'n', action = { win.send_keys({'cmd'}, 'n'), win.refresh() }, desc = 'Open window' },
+            { key = 'm', action = { win.send_keys({'cmd'}, 't'), win.refresh() }, desc = 'Open tab'    },
+            { key = 'W', action = { win.send_keys({'cmd'}, 'w'), win.refresh() }, desc = 'Close tab'   },
         },
     },
 
@@ -103,10 +104,10 @@ M.apps.wk = {
     {
         category = 'Popups',
         bindings = {
-            { key = 'R', action = wk.cycle_corner_pos(), desc = 'Cycle positions' },
-            { key = 'A', action = wk.cycle_stacking(),   desc = 'Cycle stacking'  },
-            { key = 'V', action = wk.opacity('up'),      desc = 'Opacity up'      },
-            { key = 'Y', action = wk.opacity('down'),    desc = 'Opacity down'    },
+            { key = 'R', action = popups.cycle_corner_pos(), desc = 'Cycle positions' },
+            { key = 'A', action = popups.cycle_stacking(),   desc = 'Cycle stacking'  },
+            { key = 'V', action = popups.opacity('up'),      desc = 'Opacity up'      },
+            { key = 'Y', action = popups.opacity('down'),    desc = 'Opacity down'    },
         },
     },
     {
@@ -120,10 +121,10 @@ M.apps.wk = {
     {
         category = 'Misc',
         bindings = {
-            { key = 'Z',      action = wk.press({'cmd'}, '='), desc = 'Zoom in'     },
-            { key = 'J',      action = wk.press({'cmd'}, '-'), desc = 'Zoom out'    },
-            { key = 'X',      action = wifi.toggle_wifi(),     desc = 'Toggle wifi' },
-            { key = 'escape', action = wk.quit(),              desc = 'Cancel'      },
+            { key = 'Z',      action = win.send_keys({'cmd'}, '='), desc = 'Zoom in'     },
+            { key = 'J',      action = win.send_keys({'cmd'}, '-'), desc = 'Zoom out'    },
+            { key = 'X',      action = wifi.toggle_wifi(),          desc = 'Toggle wifi' },
+            { key = 'escape', action = wk.quit(),                   desc = 'Cancel'      },
         },
     },
 }
@@ -196,49 +197,40 @@ M.apps['Brave Browser'] = {
     {
         category = 'Page',
         bindings = {
-            { key = ']', action = wk.press({'cmd'}, ']'),                  desc = 'Forward' },
-            { key = '[', action = wk.press({'cmd'}, '['),                  desc = 'Back'    },
+            { key = ']', action = win.send_keys({'cmd'}, ']'),                  desc = 'Forward' },
+            { key = '[', action = win.send_keys({'cmd'}, '['),                  desc = 'Back'    },
 
-            -- { key = 'e', action = wk.press({}, 'pageup'),                  desc = 'Up'      },
-            -- { key = 'd', action = wk.press({}, 'pagedown'),                desc = 'Down'    },
-            -- { key = 'E', action = wk.press({}, 'home'),                    desc = 'Top'     },
-            -- { key = 'D', action = wk.press({}, 'end'),                     desc = 'Bottom'  },
-            -- { key = 'R', action = wk.press({'cmd'}, 'r'),                  desc = 'Reload'  },
-            -- { key = '/', action = { wk.press({'cmd'}, 'f'), wk.insert() }, desc = 'Search'  },
+            -- { key = 'e', action = win.send_keys({}, 'pageup'),                  desc = 'Up'      },
+            -- { key = 'd', action = win.send_keys({}, 'pagedown'),                desc = 'Down'    },
+            -- { key = 'E', action = win.send_keys({}, 'home'),                    desc = 'Top'     },
+            -- { key = 'D', action = win.send_keys({}, 'end'),                     desc = 'Bottom'  },
+            -- { key = 'R', action = win.send_keys({'cmd'}, 'r'),                  desc = 'Reload'  },
+            -- { key = '/', action = { win.send_keys({'cmd'}, 'f'), wk.insert() }, desc = 'Search'  },
 
         },
     },
     {
         category = 'Tabs',
         bindings = {
-            -- { key = 'h', action = wk.press({'ctrl'}, 'end'),  desc = 'Left'  },
-            -- { key = ';', action = wk.press({'ctrl'}, 'home'), desc = 'Right' },
-            -- { key = 'm', action = wk.press({'cmd'}, 't'),     desc = 'Open'  },
+            -- { key = 'h', action = win.send_keys({'ctrl'}, 'end'),  desc = 'Left'  },
+            -- { key = ';', action = win.send_keys({'ctrl'}, 'home'), desc = 'Right' },
+            -- { key = 'm', action = win.send_keys({'cmd'}, 't'),     desc = 'Open'  },
 
-            { key = 'h', action = wk.press({'ctrl'}, 'pageup'),                     desc = 'Left'            },
-            { key = ';', action = wk.press({'ctrl'}, 'pagedown'),                   desc = 'Right'           },
-            { key = 'H', action = wk.press({'ctrl', 'shift'}, 'pageup'),            desc = 'Swap with left'  },
-            { key = ':', action = wk.press({'ctrl', 'shift'}, 'pagedown'),          desc = 'Swap with right' },
-            { key = 'M', action = wk.press({'cmd', 'shift'}, 't'),                  desc = 'Re-open closed'  },
-            { key = '/', action = { wk.press({'cmd', 'shift'}, 'a'), wk.insert() }, desc = 'Search tabs'     },
+            { key = 'h', action = win.send_keys({'ctrl'}, 'pageup'),                     desc = 'Left'            },
+            { key = ';', action = win.send_keys({'ctrl'}, 'pagedown'),                   desc = 'Right'           },
+            { key = 'H', action = win.send_keys({'ctrl', 'shift'}, 'pageup'),            desc = 'Swap with left'  },
+            { key = ':', action = win.send_keys({'ctrl', 'shift'}, 'pagedown'),          desc = 'Swap with right' },
+            { key = 'M', action = win.send_keys({'cmd', 'shift'}, 't'),                  desc = 'Re-open closed'  },
+            { key = '/', action = { win.send_keys({'cmd', 'shift'}, 'a'), wk.insert() }, desc = 'Search tabs'     },
         },
     },
-
-    -- {
-    --     category = 'Clipboard',
-    --     bindings = {
-    --         { key = 'c', action = wk.press({'cmd'}, 'c'), desc = 'Copy'  },
-    --         { key = 'x', action = wk.press({'cmd'}, 'x'), desc = 'Cut'   },
-    --         { key = 'v', action = wk.press({'cmd'}, 'v'), desc = 'Paste' },
-    --     },
-    -- },
 
     {
         category = 'Misc',
         bindings = {
-            { key = 'b',      action = wk.press({'cmd'}, 'd'), desc = 'Add bookmark' },
-            { key = 'P',      action = wk.press({'cmd'}, 'h'), desc = 'Open history' },
-            { key = 'return', action = wk.press({}, 'return'), desc = 'Confirm'      },
+            { key = 'b',      action = win.send_keys({'cmd'}, 'd'), desc = 'Add bookmark' },
+            { key = 'P',      action = win.send_keys({'cmd'}, 'h'), desc = 'Open history' },
+            { key = 'return', action = win.send_keys({}, 'return'), desc = 'Confirm'      },
         },
     },
 }
@@ -250,41 +242,41 @@ M.apps.kitty = {
     {
         category = 'Scrollback',
         bindings = {
-            { key = 'e', action = wk.press({'shift'}, 'pageup'),   desc = 'Page up'   },
-            { key = 'd', action = wk.press({'shift'}, 'pagedown'), desc = 'Page down' },
+            { key = 'e', action = win.send_keys({'shift'}, 'pageup'),   desc = 'Page up'   },
+            { key = 'd', action = win.send_keys({'shift'}, 'pagedown'), desc = 'Page down' },
         },
     },
     {
         category = 'Splits',
         bindings = {
-            { key = 'i', action = wk.press({'ctrl', 'alt'}, 'up'),             desc = 'Up'           },
-            { key = 'k', action = wk.press({'ctrl', 'alt'}, 'down'),           desc = 'Down'         },
-            { key = 'l', action = wk.press({'ctrl', 'alt'}, 'right'),          desc = 'Right'        },
-            { key = 't', action = wk.press({'ctrl', 'alt'}, 'left'),           desc = 'Left'         },
-            { key = 'I', action = wk.press({'ctrl', 'alt', 'shift'}, 'up'),    desc = 'Resize up'    },
-            { key = 'K', action = wk.press({'ctrl', 'alt', 'shift'}, 'down'),  desc = 'Resize down'  },
-            { key = 'L', action = wk.press({'ctrl', 'alt', 'shift'}, 'right'), desc = 'Resize right' },
-            { key = 'T', action = wk.press({'ctrl', 'alt', 'shift'}, 'left'),  desc = 'Resize left'  },
-            { key = 'm', action = wk.press({'cmd', 'ctrl', 'alt'}, 'm'),       desc = 'New split'    },
-            { key = 'W', action = wk.press({'cmd', 'shift'}, 'd'),             desc = 'Close'        },
+            { key = 'i', action = win.send_keys({'ctrl', 'alt'}, 'up'),             desc = 'Up'           },
+            { key = 'k', action = win.send_keys({'ctrl', 'alt'}, 'down'),           desc = 'Down'         },
+            { key = 'l', action = win.send_keys({'ctrl', 'alt'}, 'right'),          desc = 'Right'        },
+            { key = 't', action = win.send_keys({'ctrl', 'alt'}, 'left'),           desc = 'Left'         },
+            { key = 'I', action = win.send_keys({'ctrl', 'alt', 'shift'}, 'up'),    desc = 'Resize up'    },
+            { key = 'K', action = win.send_keys({'ctrl', 'alt', 'shift'}, 'down'),  desc = 'Resize down'  },
+            { key = 'L', action = win.send_keys({'ctrl', 'alt', 'shift'}, 'right'), desc = 'Resize right' },
+            { key = 'T', action = win.send_keys({'ctrl', 'alt', 'shift'}, 'left'),  desc = 'Resize left'  },
+            { key = 'm', action = win.send_keys({'cmd', 'ctrl', 'alt'}, 'm'),       desc = 'New split'    },
+            { key = 'W', action = win.send_keys({'cmd', 'shift'}, 'd'),             desc = 'Close'        },
 
-            -- { key = 'M', action = wk.press({'cmd', 'ctrl', 'alt', 'shift'}, 'm'),                   desc = 'New window'   },
-            -- { key = 'D', action = { wk.press({'cmd', 'ctrl', 'alt', 'shift'}, 'w'), wk.refresh() }, desc = 'Detach split' },
+            -- { key = 'M', action = win.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'm'),                   desc = 'New window'   },
+            -- { key = 'D', action = { win.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'w'), win.refresh() }, desc = 'Detach split' },
 
         },
     },
     {
         category = 'Tabs',
         bindings = {
-            { key = ';', action = wk.press({'ctrl'}, 'pageup'),   desc = 'Next'     },
-            { key = 'h', action = wk.press({'ctrl'}, 'pagedown'), desc = 'Previous' },
+            { key = ';', action = win.send_keys({'ctrl'}, 'pageup'),   desc = 'Next'     },
+            { key = 'h', action = win.send_keys({'ctrl'}, 'pagedown'), desc = 'Previous' },
         },
     },
     {
         category = 'Layout',
         bindings = {
-            { key = 'R', action = wk.press({'cmd', 'ctrl', 'alt'}, 'p'),          desc = 'Rotate splits' },
-            { key = 'r', action = wk.press({'cmd', 'ctrl', 'alt', 'shift'}, 'p'), desc = 'Next layout'   },
+            { key = 'R', action = win.send_keys({'cmd', 'ctrl', 'alt'}, 'p'),          desc = 'Rotate splits' },
+            { key = 'r', action = win.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'p'), desc = 'Next layout'   },
         },
     },
 }

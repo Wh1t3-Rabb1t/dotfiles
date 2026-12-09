@@ -183,8 +183,6 @@ end
 --   win (table):  hs.window object
 --------------------------------------------------------------------------------
 local function get_slot(start_id, win, reverse)
-    -- TODO: add assert to the start of this fn
-
     local screen_step = reverse and -1 or 1
     local slot_order  = reverse
         and { 'maximized', 'right', 'left' }
@@ -906,6 +904,63 @@ function M.cycle_main_apps()
         )
 
         hs.application.launchOrFocus(target_app)
+    end
+end
+
+
+--------------------------------------------------------------------------------
+-- Invoke keystrokes as if typed (while bypassing active eventtap).
+--
+-- Parameters:
+--   mods (table):   Modifier strings i.e. 'cmd'
+--   key  (string):  Key strings i.e. 't', 'space'
+--
+-- Calls:
+--   util.toggle_tap()
+--------------------------------------------------------------------------------
+function M.send_keys(mods, key)
+    return function(done)
+        done = done or function() end
+
+        util.toggle_tap('wk', 'off')
+
+        hs.eventtap.keyStroke(mods, key, 0)
+
+        util.toggle_tap('wk', 'on')
+
+        done()
+    end
+end
+
+
+--------------------------------------------------------------------------------
+-- Regenerate cache assets (screen, app, and window data).
+--
+-- Calls:
+--   util.toggle_border()
+--   screens.init()
+--   apps.init()
+--   windows.init()
+--   util.toggle_popups()
+--------------------------------------------------------------------------------
+function M.refresh()
+    return function(done)
+        done = done or function() end
+
+        local start_win = state.windows.curr_win
+
+        -- Border is toggled back on during windows.init()
+        util.toggle_border('off')
+
+        require('screens').init()
+        require('apps').init()
+        require('windows').init()
+
+        if start_win ~= state.windows.curr_win then
+            util.toggle_popups('wk', 'off', 'on')
+        end
+
+        done()
     end
 end
 

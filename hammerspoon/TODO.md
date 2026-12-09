@@ -4,8 +4,8 @@
 
 ## IMMEDIATE TASKS:
 
-- Make the wk and mouse modules launchable via an action from each other
-  (i.e. M = Launch mouse module).
+- Give send_keys fn a flag that refreshes the window state so we don't need
+  to pass tables to the action field in runtime_keymaps.
 
 - Establish which modules have init() fns that need to be called on mouse or
   wk init. i.e. 'mouse' requires 'grid' so grid.init() must be called inside

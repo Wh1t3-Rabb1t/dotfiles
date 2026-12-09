@@ -593,7 +593,7 @@ end
 --   cache.initialized
 --------------------------------------------------------------------------------
 function M.init()
-    -- Temporary insert bindings
+    -- Insert mode bindings
     cache.assets.insert = fmt_popups('insert', keymaps.apps.insert)
 
     -- Runtime bindings/assets

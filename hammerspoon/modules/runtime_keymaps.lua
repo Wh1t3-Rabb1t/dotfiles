@@ -49,9 +49,9 @@ M.apps.wk = {
     {
         category = 'Windows',
         bindings = {
-            { key = 'n', action = { wk.send_keys({'cmd'}, 'n'), win.refresh() }, desc = 'Open window' },
-            { key = 'm', action = { wk.send_keys({'cmd'}, 't'), win.refresh() }, desc = 'Open tab'    },
-            { key = 'W', action = { wk.send_keys({'cmd'}, 'w'), win.refresh() }, desc = 'Close tab'   },
+            { key = 'n', action = wk.send_keys({'cmd'}, 'n', 'reload'), desc = 'Open window' },
+            { key = 'm', action = wk.send_keys({'cmd'}, 't', 'reload'), desc = 'Open tab'    },
+            { key = 'W', action = wk.send_keys({'cmd'}, 'w', 'reload'), desc = 'Close tab'   },
         },
     },
     {
@@ -238,7 +238,7 @@ M.apps.kitty = {
             { key = 'W', action = wk.send_keys({'cmd', 'shift'}, 'd'),             desc = 'Close'        },
 
             -- { key = 'M', action = wk.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'm'),                   desc = 'New window'   },
-            -- { key = 'D', action = { wk.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'w'), win.refresh() }, desc = 'Detach split' },
+            -- { key = 'D', action = wk.send_keys({'cmd', 'ctrl', 'alt', 'shift'}, 'w', 'reload'), desc = 'Detach split' },
 
         },
     },

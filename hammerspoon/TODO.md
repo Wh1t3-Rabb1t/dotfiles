@@ -4,9 +4,6 @@
 
 ## IMMEDIATE TASKS:
 
-- Give send_keys fn a flag that refreshes the window state so we don't need
-  to pass tables to the action field in runtime_keymaps.
-
 - Establish which modules have init() fns that need to be called on mouse or
   wk init. i.e. 'mouse' requires 'grid' so grid.init() must be called inside
   mouse.lauch().
@@ -16,10 +13,6 @@
 
 - In the mouse module we need to have 'smart' popup placement. i.e. popups
   automatically move away from the cursor when it hovers over.
-
-- Refactor wk_registry to account for key_up/key_down actions so we can
-  implement hold specific actions in the event tap. (i.e. hold ';' to
-  show the jump grid, release it to hide).
 
 - wk.insert() need to be overhauled (escape doesn't hide the border etc).
 
@@ -258,10 +251,3 @@ if config_dir then
     dofile(config_dir .. 'init.lua')
 end
 ```
-
----
-
-## Vivi
-
-- Need to add vivi_modules routes to package path in '~/.hammerspoon'
-- Slight refactor and modernization.

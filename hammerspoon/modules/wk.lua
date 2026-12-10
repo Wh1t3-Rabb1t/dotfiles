@@ -35,6 +35,31 @@ local function toggle_tap(target, ... )
 end
 
 
+-- Regenerate cache assets (screen, app, and window data).
+--
+-- Calls:
+--   util.toggle_border()
+--   screens.init()
+--   apps.init()
+--   windows.init()
+--   util.toggle_popups()
+--------------------------------------------------------------------------------
+local function refresh_cache()
+    local start_win = state.windows.curr_win
+
+    -- Border is toggled back on during windows.init()
+    util.toggle_border('off')
+
+    require('screens').init()
+    require('apps').init()
+    require('windows').init()
+
+    if start_win ~= state.windows.curr_win then
+        util.toggle_popups('wk', 'off', 'on')
+    end
+end
+
+
 --------------------------------------------------------------------------------
 -- Invoke keystrokes as if typed (while bypassing active eventtap).
 --
@@ -44,8 +69,9 @@ end
 --
 -- Calls:
 --   toggle_tap()
+--   refresh_cache()
 --------------------------------------------------------------------------------
-function M.send_keys(mods, key)
+function M.send_keys(mods, key, reload)
     return function(done)
         done = done or function() end
 
@@ -54,6 +80,10 @@ function M.send_keys(mods, key)
         hs.eventtap.keyStroke(mods, key, 0)
 
         toggle_tap('wk', 'on')
+
+        if reload and reload == 'reload' then
+            refresh_cache()
+        end
 
         done()
     end

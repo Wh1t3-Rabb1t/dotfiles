@@ -7,8 +7,10 @@ local keymaps = require('runtime_keymaps')
 
 -- Locals.
 --------------------------------------------------------------------------------
-local _movement_timer = state.mouse.movement_timer
-local _held_actions    = state.mouse.held_actions
+local _mouse          = state.mouse
+local _movement_timer = _mouse.movement_timer
+local _held_actions   = _mouse.held_actions
+local _directions     = _mouse.active_directions
 
 local _queue = {
     running = false,
@@ -430,26 +432,25 @@ end
 -- Calls:
 --   get_mods()
 --   binding_id()
---   wk.refresh()()
 --
 -- Return:
 --   tap (fn):  hs.eventtap function
 --------------------------------------------------------------------------------
 local function create_event_tap()
-    local events = hs.eventtap.event
+    local types = hs.eventtap.event.types
 
-    local event_types = {
-        events.types.keyDown,
-        events.types.keyUp,
-        events.types.flagsChanged,
+    local target_events = {
+        types.keyDown,
+        types.keyUp,
+        types.flagsChanged,
     }
 
-    local tap = hs.eventtap.new(event_types, function(event)
+    local tap = hs.eventtap.new(target_events, function(event)
         local event_type = event:getType()
         local keycode    = event:getKeyCode()
 
         -- Key down
-        if event_type == events.types.keyDown then
+        if event_type == types.keyDown then
             local held = _held_actions[keycode]
 
             -- Handle autorepeat
@@ -473,10 +474,8 @@ local function create_event_tap()
                     _held_actions[keycode] = action
 
                     if action.direction then
-                        local directions = state.mouse.active_directions
-
-                        if not directions[keycode] then
-                            directions[keycode] = action.direction
+                        if not _directions[keycode] then
+                            _directions[keycode] = action.direction
 
                             if type(action.on_down) == 'function' then
                                 action.on_down()
@@ -491,17 +490,15 @@ local function create_event_tap()
             return true
 
         -- Key up
-        elseif event_type == events.types.keyUp then
-            local action = _held_actions[keycode]
+        elseif event_type == types.keyUp then
+            local action        = _held_actions[keycode]
+            local was_direction = _directions[keycode] ~= nil
+
             _held_actions[keycode] = nil
-
-            local directions    = state.mouse.active_directions
-            local was_direction = directions[keycode] ~= nil
-
-            directions[keycode] = nil
+            _directions[keycode]   = nil
 
             -- Stop movement after the final directional key is released
-            if was_direction and next(directions) == nil then
+            if was_direction and next(_directions) == nil then
                 if _movement_timer and _movement_timer:running() then
                     _movement_timer:stop()
                 end

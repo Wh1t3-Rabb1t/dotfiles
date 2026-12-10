@@ -251,29 +251,6 @@ end
 
 
 --------------------------------------------------------------------------------
--- Toggle event tap.
---
--- Parameters:
---   target (string):  Either 'wk' or 'mouse'
---   (string):         Either 'on' or 'off'
---
--- State changes:
---   state.wk.tap_active
---------------------------------------------------------------------------------
-function M.toggle_tap(target, ... )
-    for _, v in ipairs({ ... }) do
-        if v == 'on' then
-            state[target].tap_active = true
-            cache.taps[target]:start()
-        elseif v == 'off' then
-            state[target].tap_active = false
-            cache.taps[target]:stop()
-        end
-    end
-end
-
-
---------------------------------------------------------------------------------
 -- Check if tables have been initialized.
 --
 -- Parameters:

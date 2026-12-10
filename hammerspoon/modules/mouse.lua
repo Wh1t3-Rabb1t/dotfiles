@@ -260,7 +260,7 @@ end
 -- Send an accelerated scroll event at the current mouse location.
 --
 -- Parameters:
---   direction (string):  'up' or 'down'
+--   direction (string):  'up' or 'down' or 'left' or 'right'
 --
 -- Notes:
 --   Acceleration is driven by repeated keyDown invocations.
@@ -274,8 +274,11 @@ end
 --------------------------------------------------------------------------------
 function M.scroll(direction)
     assert(
-        direction == 'up' or direction == 'down',
-        "direction must be 'up' or 'down'"
+        direction == 'up'
+            or direction == 'down'
+            or direction == 'left'
+            or direction == 'right',
+        "direction must be 'up' or 'down' or 'left' or 'right'"
     )
 
     return function(done)
@@ -298,11 +301,18 @@ function M.scroll(direction)
         _scroll_state.direction   = direction
         _scroll_state.last_scroll = now
 
-        local delta = direction == 'up'
-            and _scroll_state.delta
-            or - _scroll_state.delta
+        local delta = _scroll_state.delta
 
-        hs.eventtap.scrollWheel({0, delta}, {}, 'line')
+        local vertical   = 0
+        local horizontal = 0
+
+        if direction == 'up' or direction == 'down' then
+            vertical = direction == 'up' and delta or - delta
+        else
+            horizontal = direction == 'left' and delta or - delta
+        end
+
+        hs.eventtap.scrollWheel({horizontal, vertical}, {}, 'line')
 
         done()
     end

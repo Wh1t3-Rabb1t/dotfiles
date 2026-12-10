@@ -13,12 +13,59 @@ local _held_actions      = _mouse.held_actions
 local _movement_timer    = _mouse.movement_timer
 
 
+-- Toggle event tap.
+--
+-- Parameters:
+--   target (string):  Either 'wk' or 'mouse'
+--   (string):         Either 'on' or 'off'
+--
+-- State changes:
+--   state.wk.tap_active
+--------------------------------------------------------------------------------
+local function toggle_tap(target, ... )
+    for _, v in ipairs({ ... }) do
+        if v == 'on' then
+            state[target].tap_active = true
+            cache.taps[target]:start()
+        elseif v == 'off' then
+            state[target].tap_active = false
+            cache.taps[target]:stop()
+        end
+    end
+end
+
+
+--------------------------------------------------------------------------------
+-- Invoke keystrokes as if typed (while bypassing active eventtap).
+--
+-- Parameters:
+--   mods (table):   Modifier strings i.e. 'cmd'
+--   key  (string):  Key strings i.e. 't', 'space'
+--
+-- Calls:
+--   toggle_tap()
+--------------------------------------------------------------------------------
+function M.send_keys(mods, key)
+    return function(done)
+        done = done or function() end
+
+        toggle_tap('wk', 'off')
+
+        hs.eventtap.keyStroke(mods, key, 0)
+
+        toggle_tap('wk', 'on')
+
+        done()
+    end
+end
+
+
 --------------------------------------------------------------------------------
 -- Temporarily bind 'enter' to relaunch menu, 'escape' to cancel auto relaunch.
 --
 -- Calls:
 --   util.toggle_popups()
---   util.toggle_tap()
+--   toggle_tap()
 --   end_insert_mode()
 --   M.launch()
 --------------------------------------------------------------------------------
@@ -27,7 +74,7 @@ function M.insert()
         done = done or function() end
 
         util.toggle_popups('wk', 'off')
-        util.toggle_tap('wk', 'off')
+        toggle_tap('wk', 'off')
 
         local frame = state.windows.curr_win:frame()
         local popup = cache.assets.insert.popup
@@ -74,7 +121,7 @@ end
 -- Calls:
 --   util.toggle_popups()
 --   util.toggle_border()
---   util.toggle_tap()
+--   toggle_tap()
 --------------------------------------------------------------------------------
 function M.quit()
     return function(done)
@@ -82,7 +129,7 @@ function M.quit()
 
         util.toggle_popups('wk', 'off')
         util.toggle_border('off')
-        util.toggle_tap('wk', 'off')
+        toggle_tap('wk', 'off')
 
         if _movement_timer and _movement_timer:running() then
             _movement_timer:stop()
@@ -110,7 +157,7 @@ end
 --   windows.init()
 --   runtime_assets.init()
 --   util.toggle_popups()
---   util.toggle_tap()
+--   toggle_tap()
 --------------------------------------------------------------------------------
 function M.launch()
     if state.wk.tap_active then
@@ -128,7 +175,7 @@ function M.launch()
     end
 
     util.toggle_popups('wk', 'on')
-    util.toggle_tap('wk', 'on')
+    toggle_tap('wk', 'on')
 end
 
 return M

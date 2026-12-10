@@ -2,10 +2,6 @@ local M = {}
 
 -- Commented out entries are populated on init
 
--- tap_active        = false,
--- opacity           = 1,
--- stack             = 'horizontal',
-
 M.mouse = {
     corner            = 'bottom_right',
     active_directions = {},

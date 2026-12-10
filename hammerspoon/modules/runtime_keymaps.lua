@@ -24,48 +24,27 @@ M.apps.insert = {
 }
 
 
--- Mouse control bindings.
---------------------------------------------------------------------------------
-M.apps.mouse = {
-    {
-        category = 'Move',
-        bindings = {
-            { key = 'i', action = mouse.move('up'),    desc = 'Up'    },
-            { key = 'k', action = mouse.move('down'),  desc = 'Down'  },
-            { key = 't', action = mouse.move('left'),  desc = 'Left'  },
-            { key = 'l', action = mouse.move('right'), desc = 'Right' },
-        },
-    },
-    {
-        category = 'Grid',
-        bindings = {
-            {
-                key     = ';',
-                on_down = { action = grid.show(), desc = 'Show' },
-                on_up   = { action = grid.hide(), desc = 'Hide' },
-            },
-        },
-    },
-    {
-        category = 'Scroll',
-        bindings = {
-            { key = 'up',   action = mouse.scroll('up'),   desc = 'Up'   },
-            { key = 'down', action = mouse.scroll('down'), desc = 'Down' },
-        },
-    },
-    {
-        category = 'Misc',
-        bindings = {
-            { key = 'escape', action = mouse.quit(), desc = 'Cancel' },
-        },
-    },
-}
-
-
 -- Which key bindings.
 --------------------------------------------------------------------------------
 M.apps.wk = {
     -- MacOS default keybindings:  https://support.apple.com/en-ca/102650
+
+    {
+        category = 'Mouse',
+        bindings = {
+            { key = 'i',        action = mouse.move('up'),     desc = 'Up'          },
+            { key = 'k',        action = mouse.move('down'),   desc = 'Down'        },
+            { key = 't',        action = mouse.move('left'),   desc = 'Left'        },
+            { key = 'l',        action = mouse.move('right'),  desc = 'Right'       },
+            { key = 'pageup',   action = mouse.scroll('up'),   desc = 'Scroll up'   },
+            { key = 'pagedown', action = mouse.scroll('down'), desc = 'Scroll down' },
+            {
+                key     = ';',
+                on_down = { action = grid.show(), desc = 'Show grid' },
+                on_up   = { action = grid.hide(), desc = 'Hide grid' },
+            },
+        },
+    },
 
     {
         category = 'Windows',
@@ -79,12 +58,12 @@ M.apps.wk = {
     {
         category = 'Layout',
         bindings = {
-            { key = 'l', action = win.traverse_slots('next'), desc = 'Next slot'      },
-            { key = 't', action = win.traverse_slots('prev'), desc = 'Prev slot'      },
+            { key = 'f', action = win.traverse_slots('next'), desc = 'Next slot'      },
+            { key = 's', action = win.traverse_slots('prev'), desc = 'Prev slot'      },
             { key = 'L', action = win.move_to_slot('right'),  desc = 'To right slot'  },
             { key = 'T', action = win.move_to_slot('left'),   desc = 'To left slot'   },
-            { key = 'f', action = win.resize('right'),        desc = 'Resize right'   },
-            { key = 's', action = win.resize('left'),         desc = 'Resize left'    },
+            { key = 'F', action = win.resize('right'),        desc = 'Resize right'   },
+            { key = 'S', action = win.resize('left'),         desc = 'Resize left'    },
             { key = 'g', action = win.maximize(),             desc = 'Maximize'       },
             { key = 'G', action = win.swap(),                 desc = 'Swap positions' },
 

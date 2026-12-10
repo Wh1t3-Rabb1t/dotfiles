@@ -5,6 +5,14 @@ local cache = require('cache')
 local util  = require('util')
 
 
+-- Locals.
+--------------------------------------------------------------------------------
+local _mouse             = state.mouse
+local _active_directions = _mouse.active_directions
+local _held_actions      = _mouse.held_actions
+local _movement_timer    = _mouse.movement_timer
+
+
 --------------------------------------------------------------------------------
 -- Temporarily bind 'enter' to relaunch menu, 'escape' to cancel auto relaunch.
 --
@@ -76,6 +84,18 @@ function M.quit()
         util.toggle_border('off')
         util.toggle_tap('wk', 'off')
 
+        if _movement_timer and _movement_timer:running() then
+            _movement_timer:stop()
+        end
+
+        for i in pairs(_active_directions) do
+            _active_directions[i] = nil
+        end
+
+        for i in pairs(_held_actions) do
+            _held_actions[i] = nil
+        end
+
         done()
     end
 end
@@ -100,6 +120,7 @@ function M.launch()
     require('screens').init()
     require('apps').init()
     require('windows').init()
+    require('grid').init()
 
     -- Init runtime_assets if not already existing
     if not cache.initialized then

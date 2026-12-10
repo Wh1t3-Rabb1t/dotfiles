@@ -2,14 +2,16 @@ local M = {}
 
 -- Commented out entries are populated on init
 
+-- tap_active        = false,
+-- opacity           = 1,
+-- stack             = 'horizontal',
+
 M.mouse = {
-    tap_active        = false,
     corner            = 'bottom_right',
-    -- stack             = 'horizontal',
-    opacity           = 1,
     active_directions = {},
-    consumed          = {},
-    move_actions      = setmetatable({}, { __mode = 'k' })
+    held_actions      = {},
+    move_actions      = setmetatable({}, { __mode = 'k' }),
+    movement_timer    = nil,
 }
 
 M.wk = {

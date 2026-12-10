@@ -2,13 +2,14 @@ local M = {}
 
 local state   = require('state')
 local cache   = require('cache')
-local wk      = require('wk')
-local mouse   = require('mouse')
 local keymaps = require('runtime_keymaps')
 
 
--- Local state.
+-- Locals.
 --------------------------------------------------------------------------------
+local _movement_timer = state.mouse.movement_timer
+local _held_actions    = state.mouse.held_actions
+
 local _queue = {
     running = false,
     items   = {},
@@ -429,8 +430,6 @@ end
 -- Calls:
 --   get_mods()
 --   binding_id()
---   mouse.press()
---   mouse.release()
 --   wk.refresh()()
 --
 -- Return:
@@ -441,136 +440,79 @@ local function create_event_tap()
 
     local event_types = {
         events.types.keyDown,
-        events.types.flagsChanged,
-        events.types.leftMouseUp,
-        events.types.leftMouseDown,
-        events.types.leftMouseDragged,
-    }
-
-    local tap = hs.eventtap.new(event_types, function(event)
-        local keycode    = event:getKeyCode()
-        local key        = hs.keycodes.map[keycode]
-        local mods       = get_mods(event)
-        local lookup_key = binding_id(key, mods)
-
-        -- Key events
-        if event:getType() == events.types.keyDown then
-            local win      = state.windows.curr_win or hs.window.focusedWindow()
-            local app_name = win:application():name()
-
-            local app_lookup = cache.lookup[app_name] or {}
-            local action     = cache.lookup.wk[lookup_key] or app_lookup[lookup_key]
-
-            if action and type(action.on_down) == 'function' then
-                action.on_down()
-            end
-
-            return true
-
-        -- Mouse events
-        --
-        -- NOTE: Do not consume mouse click events unless manually invoking
-        --       them within the 'mouse' fns otherwise clicks won't work.
-        else
-            local types    = hs.eventtap.event.types
-            local evt_type = event:getType(true)
-
-            if evt_type == types.leftMouseDown then
-                mouse.press()
-
-            elseif evt_type == types.leftMouseDragged then
-                mouse.drag(event:location())
-
-            elseif evt_type == types.leftMouseUp then
-                mouse.release(event:location())
-                wk.refresh()()
-            end
-        end
-    end)
-
-    return tap
-end
-
-
--- Create the main orchestrator mouse tap.
---
--- Calls:
---   get_mods()
---   binding_id()
---   mouse.press()
---   mouse.release()
---   wk.refresh()()
---
--- State changes:
---   state.mouse.consumed
---   state.mouse.directions
---
--- Return:
---   tap (fn):  hs.eventtap function
---------------------------------------------------------------------------------
-local function create_mouse_tap()
-    local events = hs.eventtap.event
-
-    local event_types = {
         events.types.keyUp,
-        events.types.keyDown,
+        events.types.flagsChanged,
     }
 
     local tap = hs.eventtap.new(event_types, function(event)
         local event_type = event:getType()
         local keycode    = event:getKeyCode()
-        local key        = hs.keycodes.map[keycode]
-
-        if not key then
-            return false
-        end
-
-        local mods       = get_mods(event)
-        local lookup_key = binding_id(key, mods)
-        local action     = cache.lookup.mouse[lookup_key]
-
-        local consumed   = state.mouse.consumed
-        local directions = state.mouse.active_directions
 
         -- Key down
         if event_type == events.types.keyDown then
-            if action then
-                consumed[keycode] = true
+            local held = _held_actions[keycode]
 
-                if action.direction then
-                    -- Ignore autorepeat for an already-held key
-                    if not directions[keycode] then
-                        directions[keycode] = action.direction
-
-                        action.on_down()
-                    end
-                else
-                    action.on_down()
+            -- Handle autorepeat
+            if held then
+                -- Directional actions only execute once per key press
+                if not held.direction and type(held.on_down) == 'function' then
+                    held.on_down()
                 end
 
                 return true
-            elseif consumed[keycode] then
-                return true
             end
+
+            local key = hs.keycodes.map[keycode]
+
+            if key then
+                local mods       = get_mods(event)
+                local lookup_key = binding_id(key, mods)
+                local action     = cache.lookup.wk[lookup_key]
+
+                if action then
+                    _held_actions[keycode] = action
+
+                    if action.direction then
+                        local directions = state.mouse.active_directions
+
+                        if not directions[keycode] then
+                            directions[keycode] = action.direction
+
+                            if type(action.on_down) == 'function' then
+                                action.on_down()
+                            end
+                        end
+                    elseif type(action.on_down) == 'function' then
+                        action.on_down()
+                    end
+                end
+            end
+
+            return true
 
         -- Key up
         elseif event_type == events.types.keyUp then
-            local was_consumed = consumed[keycode]
+            local action = _held_actions[keycode]
+            _held_actions[keycode] = nil
 
-            consumed[keycode]   = nil
+            local directions    = state.mouse.active_directions
+            local was_direction = directions[keycode] ~= nil
+
             directions[keycode] = nil
 
-            -- Stop only when every movement key has been released
-            if next(directions) == nil then
-                mouse.stop_movement_timer()()
+            -- Stop movement after the final directional key is released
+            if was_direction and next(directions) == nil then
+                if _movement_timer and _movement_timer:running() then
+                    _movement_timer:stop()
+                end
             end
 
-            -- Perform on_up action if present
+            -- Execute the original action's on_up handler
             if action and type(action.on_up) == 'function' then
                 action.on_up()
             end
 
-            return was_consumed == true
+            return action ~= nil
         end
 
         return false
@@ -578,6 +520,24 @@ local function create_mouse_tap()
 
     return tap
 end
+
+-- Mouse events
+--
+-- NOTE: Do not consume mouse click events unless manually invoking
+--       them within the 'mouse' fns otherwise clicks won't work.
+-- else
+--     local evt_type = event:getType(true)
+--
+--     if evt_type == event_types.leftMouseDown then
+--         mouse.press()
+--
+--     elseif evt_type == event_types.leftMouseDragged then
+--         mouse.drag(event:location())
+--
+--     elseif evt_type == event_types.leftMouseUp then
+--         mouse.release(event:location())
+--         wk.refresh()()
+--     end
 
 
 --------------------------------------------------------------------------------
@@ -603,8 +563,7 @@ function M.init()
     end
 
     -- Create taps
-    cache.taps.wk    = create_event_tap()
-    cache.taps.mouse = create_mouse_tap()
+    cache.taps.wk = create_event_tap()
 
     cache.initialized = true
 end

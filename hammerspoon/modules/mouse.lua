@@ -1,18 +1,15 @@
 local M = {}
 
-local util  = require('util')
 local state = require('state')
-local cache = require('cache')
 
 
 -- Locals.
 --------------------------------------------------------------------------------
 local _mouse             = state.mouse
 local _active_directions = _mouse.active_directions
-local _consumed_keys     = _mouse.consumed
+local _movement_timer    = _mouse.movement_timer
 
 local _mouse_circle
-local _movement_timer
 local _animation_timer
 
 local _is_pressed = false
@@ -365,93 +362,6 @@ function M.move(direction)
     _mouse.move_actions[action] = direction
 
     return action
-end
-
-
---------------------------------------------------------------------------------
--- Stop the movement timer.
---
--- State changes:
---   _movement_timer
---------------------------------------------------------------------------------
-function M.stop_movement_timer()
-    return function(done)
-        done = done or function() end
-
-        if _movement_timer and _movement_timer:running() then
-            _movement_timer:stop()
-        end
-
-        done()
-    end
-end
-
-
---------------------------------------------------------------------------------
--- Quit the mouse control module.
---
--- Calls:
---   util.toggle_popups()
---   util.toggle_border()
---   util.toggle_tap()
---   M.stop_movement_timer()()
---
--- State changes:
---   _active_directions
---   _consumed_keys
---------------------------------------------------------------------------------
-function M.quit()
-    return function(done)
-        done = done or function() end
-
-        util.toggle_popups('mouse', 'off')
-        util.toggle_border('off')
-        util.toggle_tap('mouse', 'off')
-
-        M.stop_movement_timer()()
-
-        for i in pairs(_active_directions) do
-            _active_directions[i] = nil
-        end
-
-        for i in pairs(_consumed_keys) do
-            _consumed_keys[i] = nil
-        end
-
-        done()
-    end
-end
-
-
---------------------------------------------------------------------------------
--- Launch mouse control module.
---
--- Calls:
---   screens.init()
---   apps.init()
---   windows.init()
---   grid.init()
---   runtime_assets.init()
---   util.toggle_popups()
---   util.toggle_tap()
---------------------------------------------------------------------------------
-function M.launch()
-    if _mouse.tap_active then
-        return
-    end
-
-    require('screens').init()
-    require('apps').init()
-    require('windows').init()
-    require('grid').init()
-
-    -- Init runtime_assets if not already existing
-    if not cache.initialized then
-        require('runtime_assets').init()
-    end
-
-    util.toggle_popups('mouse', 'on')
-    util.toggle_tap('mouse', 'on')
 end
 
 return M
